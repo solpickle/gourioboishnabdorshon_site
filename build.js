@@ -19,7 +19,7 @@ function renderMarkdown(markdown) {
   let paragraph = [], list = '', quote = [], table = [];
   const flushParagraph = () => { if (paragraph.length) { html.push(`<p>${paragraph.map(inline).join('<br>')}</p>`); paragraph = []; } };
   const flushList = () => { if (list) { html.push(`</${list}>`); list = ''; } };
-  const flushQuote = () => { if (quote.length) { html.push(`<blockquote>${quote.map(x => `<p>${inline(x)}</p>`).join('')}</blockquote>`); quote = []; } };
+  const flushQuote = () => { if (quote.length) { html.push(`<blockquote>${inline(quote.join('\n')).replace(/\n/g, '<br>')}</blockquote>`); quote = []; } };
   const flushTable = () => {
     if (!table.length) return;
     const rows = table.filter(row => !/^\|?\s*:?-{3,}/.test(row));
@@ -52,14 +52,32 @@ const subtitle = firstBlog.match(/^##\s+(.+)$/m)?.[1] || 'গৌড়ীয় 
 const introTitle = introduction.match(/^#\s+(.+)$/m)?.[1] || 'গৌড়ীয় বৈষ্ণব দর্শন';
 const introBody = introduction.replace(/^#\s+.+\n*/, '');
 const blogBody = firstBlog.replace(/^#\s+.+\n*/, '').replace(/^##\s+.+\n*/, '');
-const shell = (pageTitle, body, active = 'porichiti', css = 'assets/site.css') => `<!doctype html>
-<html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#f8f6f1"><meta name="description" content="গৌড়ীয় বৈষ্ণব দর্শনের পরিচয় ও তত্ত্ব নিয়ে বাংলা পাঠ।"><title>${escapeHtml(pageTitle)} · গৌড়ীয় বৈষ্ণব দর্শন</title><link rel="stylesheet" href="${css}"></head>
-<body><header class="site-header"><a class="brand" href="${css.startsWith('../') ? '../index.html' : 'index.html'}"><span class="brand-mark">গৌ</span><span>গৌড়ীয় বৈষ্ণব দর্শন<small>একটি বাংলা পাঠসঙ্গী</small></span></a><nav aria-label="প্রধান নেভিগেশন"><a class="${active === 'porichiti' ? 'active' : ''}" href="${css.startsWith('../') ? '../index.html' : 'index.html'}">পরিচিতি</a><a class="${active === 'tattva' ? 'active' : ''}" href="${css.startsWith('../') ? '../index.html#tottodorshon' : 'index.html#tottodorshon'}">তত্ত্বদর্শন</a></nav></header>
-<main>${body}</main><footer>গৌড়ীয় বৈষ্ণব দর্শন <span>·</span> অধ্যয়ন, অনুধ্যান ও পাঠ</footer></body></html>`;
-
-out('index.html', shell(introTitle, `<section class="hero"><p class="eyebrow">প্রেম · ভক্তি · তত্ত্ব</p><h1>${inline(introTitle)}</h1><p class="hero-copy">শ্রীকৃষ্ণ, শ্রীরাধা ও প্রেমভক্তিকে কেন্দ্র করে গড়ে ওঠা গৌড়ীয় বৈষ্ণব দর্শনের একটি সহজ বাংলা পাঠসঙ্গী।</p><div class="hero-rule"></div></section>
-<div class="tabs" role="tablist" aria-label="বিষয় নির্বাচন"><button class="tab active" role="tab" aria-selected="true" aria-controls="porichiti-panel" id="porichiti-tab">পরিচিতি</button><button class="tab" role="tab" aria-selected="false" aria-controls="tottodorshon-panel" id="tottodorshon-tab">তত্ত্বদর্শন</button></div>
-<section class="tab-panel reading" id="porichiti-panel" role="tabpanel" aria-labelledby="porichiti-tab">${renderMarkdown(introBody)}</section>
-<section class="tab-panel library" id="tottodorshon-panel" role="tabpanel" aria-labelledby="tottodorshon-tab" hidden><p class="eyebrow">তত্ত্বদর্শন · পাঠমালা</p><h2>মূল তত্ত্বের পাঠ</h2><p class="library-intro">গৌড়ীয় বৈষ্ণব দর্শনের মূল ধারণাগুলি নিয়ে ধারাবাহিক স্বতন্ত্র পাঠ।</p><a class="article-card" href="articles/sambandha-abhidheya-prayojana.html"><span class="article-index">প্রথম পর্ব</span><span><strong>${inline(title)}</strong><small>${inline(subtitle)}</small></span><span class="arrow" aria-hidden="true">↗</span></a></section>
-<script>const tabs=[...document.querySelectorAll('.tab')];tabs.forEach(tab=>tab.addEventListener('click',()=>{tabs.forEach(t=>{const on=t===tab;t.classList.toggle('active',on);t.setAttribute('aria-selected',String(on));document.getElementById(t.getAttribute('aria-controls')).hidden=!on;});history.replaceState(null,'',tab.id==='tottodorshon-tab'?'#tottodorshon':'#porichiti')}));if(location.hash==='#tottodorshon'){document.getElementById('tottodorshon-tab').click()}</script>`));
-out('articles/sambandha-abhidheya-prayojana.html', shell(title, `<a class="back-link" href="../index.html#tottodorshon">← তত্ত্বদর্শনে ফিরুন</a><article class="reading article"><header class="article-header"><p class="eyebrow">তত্ত্বদর্শন · প্রথম পর্ব</p><h1>${inline(title)}</h1><p class="article-deck">${inline(subtitle)}</p></header>${renderMarkdown(blogBody)}</article><a class="back-link bottom-back" href="../index.html#tottodorshon">← সব তত্ত্বের পাঠ</a>`, 'tattva', '../assets/site.css'));
+function prepare(markdown, prefix) {
+  const nav=[]; let count=0;
+  const html=renderMarkdown(markdown).replace(/<h([1-4])>(.*?)<\/h\1>/g,(_,level,text)=>{
+    const id=prefix+'-'+(++count); nav.push({id,title:text});
+    return `<h${level} id="${id}">${text}</h${level}>`;
+  });
+  return {html,nav};
+}
+function sidebar(nav){
+  const links=nav.map(n=>`<a href="${n.href||'#'+n.id}">${n.title}</a>`).join('');
+  const search='<input class="search" type="search" aria-label="এই বিভাগে খুঁজুন" placeholder="এই বিভাগে খুঁজুন…">';
+  return `<aside class="side" aria-label="এই বিভাগের সূচি"><div class="desktop-toc"><div class="side-title">এই বিভাগের সূচি</div>${search}${links}</div><details class="mobile-toc"><summary>এই বিভাগের সূচি</summary><div class="mobile-toc-links">${search}${links}</div></details></aside>`;
+}
+function page(id,label,content,active){return `<section class="page ${active?'active':''}" id="${id}" role="tabpanel" aria-labelledby="tab-${id}" ${active?'':'hidden'}>${sidebar(content.nav)}<main class="main-content" tabindex="-1"><article class="content">${content.html}</article></main></section>`;}
+const scripts=`<script>
+const tabs=[...document.querySelectorAll('button[data-tab]')];
+function select(id){tabs.forEach(t=>{const active=t.dataset.tab===id;t.classList.toggle('active',active);t.setAttribute('aria-selected',active);t.tabIndex=active?0:-1;const p=document.getElementById(t.dataset.tab);p.hidden=!active;p.classList.toggle('active',active);});}
+tabs.forEach((t,i)=>{t.addEventListener('click',()=>{select(t.dataset.tab);history.replaceState(null,'','#'+t.dataset.tab)});t.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','Home','End'].includes(e.key)){e.preventDefault();const n=e.key==='Home'?0:e.key==='End'?tabs.length-1:(i+(e.key==='ArrowRight'?1:-1)+tabs.length)%tabs.length;tabs[n].click();tabs[n].focus();}})});
+function hash(){if(tabs.some(t=>t.dataset.tab===location.hash.slice(1)))select(location.hash.slice(1));}hash();addEventListener('hashchange',hash);
+document.querySelectorAll('.search').forEach(input=>input.addEventListener('input',()=>input.parentElement.querySelectorAll('a').forEach(a=>a.hidden=!a.textContent.toLowerCase().includes(input.value.toLowerCase()))));
+document.querySelectorAll('.side a').forEach(a=>a.addEventListener('click',()=>{a.closest('.side').querySelectorAll('a').forEach(l=>l.classList.remove('active'));a.classList.add('active');}));
+</script>`;
+function documentHtml(body,article=false){const base=article?'../':'';return `<!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${article?escapeHtml(title)+' · ':''}${escapeHtml(introTitle)}</title><link rel="stylesheet" href="${base}assets/site.css?v=2"></head><body><header class="hero"><div class="eyebrow">শ্রবণ • কীর্তন • স্মরণ • ভক্তি</div><h1>${inline(introTitle)}</h1></header>${body}<footer>গৌড়ীয় বৈষ্ণব দর্শন</footer>${scripts}</body></html>`;}
+const intro=prepare(introBody,'intro');
+const article=prepare(blogBody,'article');
+const articlePath='articles/sambandha-abhidheya-prayojana.html';
+const library={nav:[{href:articlePath,title:inline(title)}],html:`<section class="detailed-lessons"><div class="section-rule"><span>পাঠাগার</span></div><h3>তত্ত্বদর্শনের পাঠ</h3><div class="lesson-list"><article class="lesson-entry"><a class="lesson-open article-link" href="${articlePath}"><span class="lesson-mark" aria-hidden="true">◆</span><span class="lesson-card-body"><span class="lesson-card-kicker">ধারাবাহিক পাঠ · প্রথম পর্ব</span><strong class="lesson-card-title">${inline(title)}</strong><span class="lesson-card-teaching">${inline(subtitle)}</span></span><span class="lesson-card-arrow">পড়ুন →</span></a></article></div></section>`};
+out('index.html',documentHtml(`<nav class="tabs" role="tablist" aria-label="প্রধান বিভাগ"><button class="tab active" id="tab-porichiti" role="tab" aria-selected="true" aria-controls="porichiti" data-tab="porichiti">পরিচিতি</button><button class="tab" id="tab-tottodorshon" role="tab" aria-selected="false" aria-controls="tottodorshon" data-tab="tottodorshon" tabindex="-1">তত্ত্বদর্শন</button></nav>${page('porichiti','পরিচিতি',intro,true)}${page('tottodorshon','তত্ত্বদর্শন',library,false)}`));
+out(articlePath,documentHtml(`<nav class="tabs" aria-label="প্রধান বিভাগ"><a class="tab" href="../index.html">পরিচিতি</a><a class="tab active" href="../index.html#tottodorshon">তত্ত্বদর্শন</a></nav><section class="page active">${sidebar(article.nav)}<main class="main-content"><article class="content"><h2>${inline(title)}</h2><p class="article-deck">${inline(subtitle)}</p>${article.html}<p><a href="../index.html#tottodorshon">← তত্ত্বদর্শনের পাঠ</a></p></article></main></section>`,true));
