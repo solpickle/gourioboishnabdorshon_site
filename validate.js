@@ -1,17 +1,25 @@
 const fs = require('node:fs');
-const required = ['index.html', 'articles/sambandha-abhidheya-prayojana.html', 'assets/site.css'];
+const articlePath = 'articles/sambandha-abhidheya-prayojana.html';
+const required = ['index.html', articlePath, 'assets/site.css', 'assets/article.css', 'tattadorshon_tab_intro.md', 'porbo1_krishna_to_mahaprabhu.md', 'assets/images/restored-portrait-sri-chaitanya-mahaprabhu.png'];
 for (const file of required) if (!fs.existsSync(file)) throw new Error(`Missing generated file: ${file}`);
 const home = fs.readFileSync('index.html', 'utf8');
-const article = fs.readFileSync(required[1], 'utf8');
+const article = fs.readFileSync(articlePath, 'utf8');
 const introduction = fs.readFileSync('00_porichiti.md', 'utf8');
-for (const [file, html] of [['index.html', home], [required[1], article]]) {
+const articleSource = fs.readFileSync('porbo1_krishna_to_mahaprabhu.md', 'utf8');
+const articleTitle = articleSource.match(/^#\s+(.+)$/m)?.[1];
+for (const [file, html] of [['index.html', home], [articlePath, article]]) {
   if (!html.includes('<html lang="bn">')) throw new Error(`Missing Bengali document language: ${file}`);
 }
 for (const text of ['পরিচিতি', 'তত্ত্বদর্শন', 'গৌড়ীয় বৈষ্ণব দর্শন — শ্রীগৌরাঙ্গের প্রেমধর্মের শিকড়ের সন্ধানে']) {
   if (!home.includes(text)) throw new Error(`Home page is missing expected content: ${text}`);
 }
 if (!home.includes('articles/sambandha-abhidheya-prayojana.html')) throw new Error('The first Tattva article link is missing.');
-if (!article.includes('সম্বন্ধ, অভিধেয় ও প্রয়োজন')) throw new Error('The generated article title is missing.');
+if (!articleTitle || !article.includes(articleTitle)) throw new Error('The generated article title is missing.');
+const articleDiagrams = [...articleSource.matchAll(/^```mermaid\s*$/gm)].length;
+if ((article.match(/<pre class="mermaid">/g) || []).length !== articleDiagrams) throw new Error('A supplied article Mermaid diagram was not rendered.');
+if (article.includes('```mermaid')) throw new Error('Raw article Mermaid fences are visible.');
+if ((article.match(/<button[^>]*data-open-flowchart/g) || []).length !== articleDiagrams) throw new Error('An article Mermaid diagram is missing its viewer control.');
+if (!article.includes('id="flowchart-viewer"') || !article.includes('mermaid.esm.min.mjs')) throw new Error('The standalone article Mermaid renderer or viewer is missing.');
 const mainSections = [...introduction.matchAll(/^##\s+[০-৯]+\./gm)].length;
 const diagrams = [...introduction.matchAll(/^```mermaid\s*$/gm)].length;
 if (mainSections !== 16) throw new Error(`Expected 16 main sections, found ${mainSections}.`);

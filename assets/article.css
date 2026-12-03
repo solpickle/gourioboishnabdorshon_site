@@ -160,3 +160,29 @@ html{scroll-behavior:auto}
 @media(max-width:1000px){.series-article-shikha main.article-layout{display:block}.series-article-shikha #contents{position:static;top:auto;max-height:none;overflow:visible;padding:14px clamp(16px,4vw,30px);border-bottom:1px solid var(--line)}.series-article-shikha .article-toc nav{grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 12px}.series-article-shikha .article-layout>#article{border-left:0;padding:14px clamp(18px,4vw,40px) 45px}}
 @media(max-width:620px){.series-article-shikha #contents{padding:12px 16px}.series-article-shikha .article-toc nav{grid-template-columns:minmax(0,1fr)}.series-article-shikha .article-toc a{padding:6px 4px}.series-article-shikha .article-layout>#article{padding:6px 18px 40px}}
 @media print{.series-article-shikha main.article-layout{display:block}.series-article-shikha #contents{display:none}.series-article-shikha .article-layout>#article{border:0;padding:0}}
+
+/* Shared Mermaid charts for standalone GBD articles */
+.knowledge-diagram{position:relative;margin:24px 0;padding:18px 20px 20px;border:1px solid #dedbd4;border-radius:8px;background:#fcfaf6}
+.knowledge-diagram figcaption{margin:0 0 10px;color:#8f2b0c;font-size:.78rem}
+.diagram-expand{display:block;margin:0 0 12px auto;padding:6px 10px;border:1px solid #dedbd4;border-radius:4px;background:#fff;color:#8f2b0c;font:inherit;font-size:.78rem;cursor:pointer}
+.diagram-expand:hover{background:#f4efe7}.diagram-expand:focus-visible,.flowchart-toolbar button:focus-visible{outline:3px solid #245775;outline-offset:2px}
+.knowledge-diagram .mermaid{margin:0;max-width:100%;overflow:auto;text-align:center}
+.knowledge-diagram .mermaid svg{max-width:100%;height:auto;font-family:"Noto Serif Bengali","Nirmala UI",serif}
+:is(.knowledge-diagram,.flowchart-stage) .node rect{rx:12px;ry:12px;filter:drop-shadow(0 2px 2px rgba(65,45,30,.12))}
+:is(.knowledge-diagram,.flowchart-stage) .node .nodeLabel{color:#282828;font-family:"Noto Serif Bengali","Nirmala UI",serif;font-size:16px;line-height:1.45}
+:is(.knowledge-diagram,.flowchart-stage) .node[data-tone="saffron"] rect{fill:#fff2df!important;stroke:#bd7b36!important}
+:is(.knowledge-diagram,.flowchart-stage) .node[data-tone="sage"] rect{fill:#edf4ec!important;stroke:#718c70!important}
+:is(.knowledge-diagram,.flowchart-stage) .node[data-tone="blue"] rect{fill:#eef4f7!important;stroke:#648599!important}
+:is(.knowledge-diagram,.flowchart-stage) .node[data-tone="rose"] rect{fill:#f8eef0!important;stroke:#b87886!important}
+:is(.knowledge-diagram,.flowchart-stage) .node[data-tone="stone"] rect{fill:#f1eee8!important;stroke:#938878!important}
+:is(.knowledge-diagram,.flowchart-stage) .edgePath .path{stroke:#8b7662!important;stroke-width:1.6px!important}
+:is(.knowledge-diagram,.flowchart-stage) .edgeLabel .labelBkg{fill:#fcfaf6!important;rx:4px}
+:is(.knowledge-diagram,.flowchart-stage) .edgeLabel{color:#65594d;font-family:"Noto Serif Bengali","Nirmala UI",serif;font-size:14px}
+.flowchart-viewer{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#f8f6f1;color:#28221d}
+.flowchart-viewer::backdrop{background:rgba(35,28,23,.55)}.flowchart-shell{display:grid;grid-template-rows:auto minmax(0,1fr);width:100%;height:100%}
+.flowchart-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;border-bottom:1px solid #ddd8ce;background:#fff}
+.flowchart-toolbar h2{margin:0;color:#8f2b0c;font-size:1rem;font-weight:600}.flowchart-toolbar>div{display:flex;gap:6px}
+.flowchart-toolbar button{min-width:42px;min-height:42px;padding:7px 10px;border:1px solid #d8d0c5;border-radius:4px;background:#fff;color:#713009;cursor:pointer;font:inherit}
+.flowchart-toolbar button:hover{background:#f4efe7}.flowchart-viewport{position:relative;min-width:0;min-height:0;overflow:hidden;background:#fcfaf5;touch-action:none}
+.flowchart-stage{position:absolute;top:50%;left:50%;transform-origin:center;transition:transform .12s ease}.flowchart-stage svg{display:block;width:auto;height:auto;max-width:none}
+@media(max-width:900px){.knowledge-diagram{padding:13px 12px}.knowledge-diagram .mermaid{overflow-x:auto;overscroll-behavior-inline:contain;-webkit-overflow-scrolling:touch}.knowledge-diagram .mermaid svg{min-width:360px;max-width:none}.knowledge-diagram .node .nodeLabel,.knowledge-diagram .node .nodeLabel *,.flowchart-stage .node .nodeLabel,.flowchart-stage .node .nodeLabel *{font-size:10px!important;line-height:1.2!important}.knowledge-diagram .edgeLabel,.flowchart-stage .edgeLabel{font-size:8px!important}.diagram-expand{display:flex;align-items:center;justify-content:center;width:max-content;min-height:40px;margin:0 auto 12px;padding:6px 11px;font-size:.82rem}.flowchart-toolbar{align-items:center;flex-wrap:wrap;padding:8px;gap:6px}.flowchart-toolbar h2{flex:1 0 100%;text-align:center;font-size:.84rem}.flowchart-toolbar>div{justify-content:center;width:100%;gap:4px}.flowchart-toolbar button{min-width:38px;min-height:40px;padding:6px 8px;font-size:.82rem}}

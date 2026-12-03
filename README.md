@@ -10,7 +10,7 @@ Node.js 18+ দিয়ে repository directory থেকে চালান:
 node build.js
 ```
 
-Builder source হিসেবে `00_porichiti.md` এবং `porbo1_sombondho_proyojon.md` পড়ে `index.html` ও `articles/sambandha-abhidheya-prayojana.html` তৈরি করে। Markdown source-ও repository-তে রাখা হয়েছে।
+Builder `00_porichiti.md`, `tattadorshon_tab_intro.md`, এবং `porbo1_krishna_to_mahaprabhu.md` থেকে `index.html` ও `articles/sambandha-abhidheya-prayojana.html` তৈরি করে। Mermaid flowcharts main page ও standalone article—দুই জায়গাতেই responsive styling এবং zoom viewer-সহ render হয়। Markdown source-ও repository-তে রাখা হয়েছে।
 
 ## Publish
 
