@@ -8,8 +8,8 @@ const escapeHtml = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace
 
 function inline(text) {
   return escapeHtml(text)
-    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
-    .replace(/\*(.+?)\*/g, '<em>$1</em>')
+    .replace(/\*\*([\s\S]+?)\*\*/g, '<strong>$1</strong>')
+    .replace(/\*([\s\S]+?)\*/g, '<em>$1</em>')
     .replace(/`(.+?)`/g, '<code>$1</code>');
 }
 
@@ -78,7 +78,7 @@ function hash(){if(tabs.some(t=>t.dataset.tab===location.hash.slice(1)))select(l
 document.querySelectorAll('.search').forEach(input=>input.addEventListener('input',()=>input.parentElement.querySelectorAll('a').forEach(a=>a.hidden=!a.textContent.toLowerCase().includes(input.value.toLowerCase()))));
 document.querySelectorAll('.side a').forEach(a=>a.addEventListener('click',()=>{a.closest('.side').querySelectorAll('a').forEach(l=>l.classList.remove('active'));a.classList.add('active');}));
 </script>`;
-function documentHtml(body,article=false){const base=article?'../':'';return `<!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${article?escapeHtml(title)+' · ':''}${escapeHtml(introTitle)}</title><link rel="stylesheet" href="${base}assets/site.css?v=2"></head><body><header class="hero"><div class="eyebrow">শ্রবণ • কীর্তন • স্মরণ • ভক্তি</div><h1>${inline(introTitle)}</h1></header>${body}<footer>গৌড়ীয় বৈষ্ণব দর্শন</footer>${scripts}</body></html>`;}
+function documentHtml(body,article=false){const base=article?'../':'';return `<!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${article?escapeHtml(title)+' · ':''}${escapeHtml(introTitle)}</title><link rel="stylesheet" href="${base}assets/site.css?v=3"></head><body><header class="hero"><div class="eyebrow">শ্রবণ • কীর্তন • স্মরণ • ভক্তি</div><h1>${inline(introTitle)}</h1></header>${body}<footer>গৌড়ীয় বৈষ্ণব দর্শন</footer>${scripts}</body></html>`;}
 const intro=prepare(introBody,'intro',1,true);
 const introDisplayTitle='গৌড়ীয় বৈষ্ণব দর্শনের পরিচয়';
 intro.html=`<h2 id="porichoy-title">${inline(introDisplayTitle)}</h2>${intro.html}`;
