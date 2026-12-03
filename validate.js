@@ -16,6 +16,7 @@ const mainSections = [...introduction.matchAll(/^##\s+[০-৯]+\./gm)].length;
 const diagrams = [...introduction.matchAll(/^```mermaid\s*$/gm)].length;
 if (mainSections !== 16) throw new Error(`Expected 16 main sections, found ${mainSections}.`);
 if ((home.match(/<pre class="mermaid">/g) || []).length !== diagrams) throw new Error('A Mermaid diagram was not rendered into a diagram container.');
+if ((home.match(/class="porichoy-section-title"/g) || []).length !== 16 || home.includes('class="porichoy-section-title"></span>')) throw new Error('A numbered section heading is missing its title column.');
 if (home.includes('```mermaid')) throw new Error('Raw Mermaid fences are visible in the generated page.');
 if ((home.match(/<button[^>]*data-open-flowchart/g) || []).length !== diagrams) throw new Error('A Mermaid diagram is missing its interactive viewer control.');
 if (!home.includes('id="flowchart-viewer"') || !home.includes('data-zoom-in')) throw new Error('The interactive flowchart viewer is incomplete.');

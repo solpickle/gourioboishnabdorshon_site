@@ -315,6 +315,8 @@
 .porichoy-content>h2:first-child{margin:0 0 .35rem;padding:0 0 1rem;border-bottom:1px solid #ddd2c2;color:#8f2b0c;font-size:clamp(2rem,4vw,3rem);line-height:1.3}
 .porichoy-content h3{margin:2.4rem 0 .9rem;padding:.58rem .85rem;border-inline-start:3px solid #a8320c;background:#faf4ec;color:#763014;font-size:clamp(1.32rem,1.1rem + .65vw,1.7rem);line-height:1.55}
 .porichoy-content h3.porichoy-chapter-heading{display:grid;grid-template-columns:2.15rem minmax(0,1fr);align-items:start;gap:.65rem;margin:2.25rem 0 .85rem;padding:.25rem 0 .6rem;border:0;border-bottom:1px solid #e2d7c9;background:transparent;color:#763014;font-size:clamp(1.25rem,1.08rem + .52vw,1.55rem);line-height:1.5}
+.porichoy-content .porichoy-section-number{grid-column:1;display:inline-grid;place-items:center;min-height:1.8rem;margin-top:.12rem;padding:0 .35rem;border-radius:3px;background:#f4e9db;color:#a8320c;font-size:.82em;font-weight:600}
+.porichoy-content .porichoy-section-title{grid-column:2;min-width:0}
 .porichoy-content h4{margin:1.45rem 0 .55rem;padding:0 0 0 .7rem;border:0;border-inline-start:2px solid #8ba4a2;background:transparent;color:#315e63;font-size:1.05rem;font-weight:600;line-height:1.55}
 .porichoy-content blockquote.porichoy-scripture-quote{margin:1.1rem 0 1.3rem;padding:1rem clamp(1rem,3vw,1.5rem);border:1px solid #d5e0e2;border-inline-start:3px solid #497285;border-radius:4px;background:#f4f8f8;color:#17556f;line-height:1.9}
 .porichoy-content blockquote.porichoy-scripture-quote:before{display:none}
@@ -328,6 +330,16 @@
 .diagram-expand:hover{background:#f4efe7}.diagram-expand:focus-visible,.flowchart-toolbar button:focus-visible{outline:3px solid #245775;outline-offset:2px}
 .content .mermaid{margin:0;overflow:auto;border:0;background:transparent;text-align:center}
 .content .mermaid svg{max-width:100%;height:auto;font-family:"Noto Serif Bengali","Nirmala UI",serif}
+.knowledge-diagram .node rect{rx:12px;ry:12px;filter:drop-shadow(0 2px 2px rgba(65,45,30,.12))}
+.knowledge-diagram .node .nodeLabel{color:#282828;font-family:"Noto Serif Bengali","Nirmala UI",serif;font-size:16px;line-height:1.45}
+.knowledge-diagram .node[data-tone="saffron"] rect{fill:#fff2df!important;stroke:#bd7b36!important}
+.knowledge-diagram .node[data-tone="sage"] rect{fill:#edf4ec!important;stroke:#718c70!important}
+.knowledge-diagram .node[data-tone="blue"] rect{fill:#eef4f7!important;stroke:#648599!important}
+.knowledge-diagram .node[data-tone="rose"] rect{fill:#f8eef0!important;stroke:#b87886!important}
+.knowledge-diagram .node[data-tone="stone"] rect{fill:#f1eee8!important;stroke:#938878!important}
+.knowledge-diagram .edgePath .path{stroke:#8b7662!important;stroke-width:1.6px!important}
+.knowledge-diagram .edgeLabel .labelBkg{fill:#fcfaf6!important;rx:4px}
+.knowledge-diagram .edgeLabel{color:#65594d;font-family:"Noto Serif Bengali","Nirmala UI",serif;font-size:14px}
 .flowchart-viewer{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#f8f6f1;color:#28221d}
 .flowchart-viewer::backdrop{background:rgba(35,28,23,.55)}.flowchart-shell{display:grid;grid-template-rows:auto minmax(0,1fr);width:100%;height:100%}
 .flowchart-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;border-bottom:1px solid #ddd8ce;background:#fff}
@@ -335,5 +347,5 @@
 .flowchart-toolbar button{min-width:42px;min-height:42px;padding:7px 10px;border:1px solid #d8d0c5;border-radius:4px;background:#fff;color:#713009;cursor:pointer;font:inherit}
 .flowchart-toolbar button:hover{background:#f4efe7}.flowchart-viewport{position:relative;min-width:0;min-height:0;overflow:hidden;background:#fcfaf5}
 .flowchart-stage{position:absolute;top:50%;left:50%;transform-origin:center;transition:transform .12s ease}.flowchart-stage svg{display:block;width:auto;height:auto;max-width:none}
-@media(max-width:600px){.knowledge-diagram{padding:.85rem}.flowchart-toolbar{padding:8px}.flowchart-toolbar h2{font-size:.9rem}.flowchart-toolbar button{min-width:38px;min-height:40px;padding:6px}}
+@media(max-width:600px){.knowledge-diagram{padding:.85rem}.knowledge-diagram .mermaid{max-width:100%;overflow-x:auto}.knowledge-diagram .mermaid svg{min-width:620px;max-width:none}.flowchart-toolbar{padding:8px}.flowchart-toolbar h2{font-size:.9rem}.flowchart-toolbar button{min-width:38px;min-height:40px;padding:6px}}
 .site-footer-verse{font-size:1.12rem;line-height:1.7;color:#4a443d;text-align:center}
