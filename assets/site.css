@@ -319,3 +319,6 @@
 .porichoy-content blockquote.porichoy-scripture-quote{margin:1.1rem 0 1.3rem;padding:1rem clamp(1rem,3vw,1.5rem);border:1px solid #d5e0e2;border-inline-start:3px solid #497285;border-radius:4px;background:#f4f8f8;color:#17556f;line-height:1.9}
 .porichoy-content blockquote.porichoy-scripture-quote:before{display:none}
 @media(max-width:900px){.porichoy-content h3.porichoy-chapter-heading{grid-template-columns:1.8rem minmax(0,1fr);gap:.5rem;margin-top:1.8rem;font-size:1.22rem}}
+.content blockquote{margin:1.1rem 0 1.3rem;padding:1rem clamp(1rem,3vw,1.5rem);border:1px solid #d5e0e2;border-inline-start:3px solid #497285;border-radius:4px;background:#f4f8f8;color:#17556f;font-size:1.08rem;line-height:1.9}
+.content blockquote:before{display:none}
+.content blockquote strong{color:inherit;font-weight:500}
