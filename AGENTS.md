@@ -1,0 +1,78 @@
+# Gauriya Vaishnava Darshan site guidelines
+
+## Project purpose and structure
+
+- This repository builds the Bengali **গৌড়ীয় বৈষ্ণব দর্শন** website.
+- Keep the two primary tabs: **পরিচিতি** and **তত্ত্বদর্শন**.
+- `00_porichiti.md` is the complete introduction source. Keep it as one continuous reading page with a generated contents sidebar.
+- Each Tottodorshon reading is a separate standalone article under `articles/`, linked from the Tottodorshon tab. Future article titles may be listed before their articles exist, but must not point to broken routes.
+- `build.js` generates the committed HTML from the Markdown sources. Edit the builder and source files, then rebuild; do not hand-edit generated HTML as the only change.
+- `validate.js` checks the generated pages, all 16 numbered introduction sections, Mermaid diagrams, and viewer controls. Run it after content or builder changes.
+
+## Content preservation
+
+- Treat Bengali Markdown supplied by the user as locked source text. Preserve every word, heading, paragraph, spelling, verse, reference, table cell, diagram label, edge label, and their order.
+- Do not rewrite, summarize, translate, correct, omit, or expand religious or historical content unless the user explicitly asks for an editorial change.
+- Do not silently change Sanskrit transliteration, Bengali spelling, citations, dates, or theological statements. Report suspected issues separately.
+- Keep source Markdown unchanged when making presentation-only fixes. Regenerate HTML from the source rather than editing its generated text.
+- Do not add unpublished article content or invent relationships between teachers, disciples, or historical figures.
+
+## Shared visual language
+
+Use the existing Shreemad Bhagavatam site as the visual reference and reuse the bundled styles, fonts, and patterns in this repository.
+
+- Keep the calm editorial layout: white and warm off-white reading surfaces, restrained terracotta/saffron accents, muted blue-green details, thin dividers, and comfortable whitespace.
+- Use the local Noto Serif Bengali files in `assets/fonts/` for Bengali text. Keep the existing font weights and serif fallbacks.
+- Preserve the reference masthead and single horizontal primary tab bar. Avoid adding a second navigation bar inside the main page.
+- Keep long-form reading width, paragraph rhythm, heading hierarchy, and table treatment consistent with the reference.
+- When changing `assets/site.css`, update its query version in `build.js` so browsers fetch the new stylesheet.
+- Avoid new visual themes, frameworks, dependencies, decorative emoji, heavy shadows, and dashboard-like layouts.
+
+## পরিচিতি page
+
+- Use the reference site's page shell: masthead, two primary tabs, a left contents sidebar on desktop, and the reading pane on the right.
+- Generate the contents list from the 16 numbered main sections only, plus the page title where appropriate. Do not fill the default sidebar with every subsection.
+- Keep search, anchor navigation, active section highlighting, desktop sidebar scrolling, and the collapsed mobile contents list working.
+- Numbered section headings use a two-column grid. The number and title must be explicit children, `.porichoy-section-number` and `.porichoy-section-title`; never put a bare heading text node into the grid, since it can wrap in the narrow number column.
+- Unnumbered headings must use a full-width style and must not inherit the number grid.
+- Render all Markdown tables with headers and a contained horizontal scroller on narrow screens. Do not truncate cell contents.
+
+## Scripture and quotations
+
+- Preserve verse line breaks and the citation and explanation in their original positions.
+- Use the site's restrained blue scripture block: pale blue-green background, blue left rule, blue text, and comfortable line spacing.
+- Do not show a large decorative quotation mark. The verse must not display Markdown `**` markers; multiline emphasis must render correctly while preserving the source.
+
+## Mermaid diagrams
+
+- Render every Mermaid flowchart as a visual diagram; never expose Mermaid source code as ordinary prose.
+- Preserve each node's text, every edge and direction, and all edge labels exactly. Presentation changes may adjust wrapping, spacing, colors, and layout only.
+- Keep node sizes and labels visually consistent. Use rounded cards, subtle shadows and borders, readable Bengali type, and restrained category colors: warm cream/saffron for central figures, sage for acharyas, soft blue for philosophical concepts, muted rose for bhakti/prema, and warm neutral for historical events.
+- Keep edge arrows and labels easy to distinguish from nodes.
+- Every chart has a **বড় করে দেখুন** control that opens the shared full-screen viewer. The enlarged SVG must keep the same node colors, edges, labels, and typography as the preview. Keep zoom, fit, and close controls working.
+- On mobile, keep chart labels readable and allow contained horizontal scrolling for wide diagrams rather than shrinking the whole chart until Bengali text becomes illegible. Keep the full-screen viewer usable on touch screens.
+- Use compact Mermaid rendering on phone widths: roughly 12–13px labels, tighter node/rank spacing, and smaller node padding. Keep long-label wrapping tidy; do not let default desktop sizing make phone nodes dominate the screen.
+- Mermaid may use the existing browser module integration. If it cannot load, do not silently substitute or modify diagram relationships.
+
+## Tottodorshon standalone articles
+
+- Follow the reference standalone article pattern from the Shreemad Bhagavatam site: sticky top bar with a return link, centered site name and contents link; article title/deck header; then a contents column beside the reading column on desktop.
+- Reuse `assets/article.css` and its local Bengali fonts. Keep the article's warm paper, terracotta headings, restrained blue scripture style, and the centered footer verse.
+- On mobile, move the contents navigation above the article and make it collapsible. Keep headings and tables within the viewport; allow contained table scrolling when needed.
+- Give every article heading a stable, unique anchor. Numbered contents links must have explicit `.toc-number` and `.toc-title` spans so the title never falls into a narrow number column.
+- Preserve Markdown paragraphs, lists, quotations, and tables as distinct structures. Do not turn ordinary prose into cards.
+
+## Desktop and mobile
+
+- The site must work on desktop and mobile. Check both whenever a change affects layout or interactive controls.
+- For responsive work, inspect a desktop width and phone widths around 360px and 390px. Look for horizontal page overflow, clipped Bengali text, oversized diagram nodes, inaccessible controls, and broken sticky/collapsible contents navigation.
+- Diagram cards may scroll horizontally inside their own boundary; the page itself should not acquire horizontal overflow.
+- Keep keyboard focus visible and controls labeled. Dialogs must close through their close button and backdrop; zoom controls must remain usable by touch.
+
+## Workflow
+
+1. Inspect the relevant source, builder, stylesheet, and current generated markup before editing.
+2. Make targeted presentation or integration changes and preserve the Markdown content.
+3. Rebuild with `node build.js` and run `node validate.js` for builder/content changes.
+4. Review generated output and desktop/mobile behavior when layout changes.
+5. Check `git diff` and staged files so only intended site files are included.
