@@ -52,12 +52,16 @@ const subtitle = firstBlog.match(/^##\s+(.+)$/m)?.[1] || 'গৌড়ীয় 
 const introTitle = introduction.match(/^#\s+(.+)$/m)?.[1] || 'গৌড়ীয় বৈষ্ণব দর্শন';
 const introBody = introduction.replace(/^#\s+.+\n*/, '');
 const blogBody = firstBlog.replace(/^#\s+.+\n*/, '').replace(/^##\s+.+\n*/, '');
-function prepare(markdown, prefix) {
+function prepare(markdown, prefix, headingOffset = 0, porichoy = false) {
   const nav=[]; let count=0;
-  const html=renderMarkdown(markdown).replace(/<h([1-4])>(.*?)<\/h\1>/g,(_,level,text)=>{
+  let html=renderMarkdown(markdown).replace(/<h([1-4])>(.*?)<\/h\1>/g,(_,level,text)=>{
+    const shifted=Math.min(6,Number(level)+headingOffset);
     const id=prefix+'-'+(++count); nav.push({id,title:text});
-    return `<h${level} id="${id}">${text}</h${level}>`;
+    const chapter=porichoy&&shifted===3&&/^([০-৯]+)[.।]/.test(text);
+    const cls=porichoy?(chapter?' class="porichoy-chapter-heading"':shifted===3?' class="porichoy-plain-heading"':shifted===4?' class="porichoy-subheading"':''):'';
+    return `<h${shifted} id="${id}"${cls}>${text}</h${shifted}>`;
   });
+  if(porichoy) html=html.replace(/<blockquote>/g,'<blockquote class="porichoy-scripture-quote">');
   return {html,nav};
 }
 function sidebar(nav){
@@ -65,7 +69,7 @@ function sidebar(nav){
   const search='<input class="search" type="search" aria-label="এই বিভাগে খুঁজুন" placeholder="এই বিভাগে খুঁজুন…">';
   return `<aside class="side" aria-label="এই বিভাগের সূচি"><div class="desktop-toc"><div class="side-title">এই বিভাগের সূচি</div>${search}${links}</div><details class="mobile-toc"><summary>এই বিভাগের সূচি</summary><div class="mobile-toc-links">${search}${links}</div></details></aside>`;
 }
-function page(id,label,content,active){return `<section class="page ${active?'active':''}" id="${id}" role="tabpanel" aria-labelledby="tab-${id}" ${active?'':'hidden'}>${sidebar(content.nav)}<main class="main-content" tabindex="-1"><article class="content">${content.html}</article></main></section>`;}
+function page(id,label,content,active){return `<section class="page ${active?'active':''}" id="${id}" role="tabpanel" aria-labelledby="tab-${id}" ${active?'':'hidden'}>${sidebar(content.nav)}<main class="main-content" tabindex="-1"><article class="content ${id==='porichiti'?'porichoy-content':''}">${content.html}</article></main></section>`;}
 const scripts=`<script>
 const tabs=[...document.querySelectorAll('button[data-tab]')];
 function select(id){tabs.forEach(t=>{const active=t.dataset.tab===id;t.classList.toggle('active',active);t.setAttribute('aria-selected',active);t.tabIndex=active?0:-1;const p=document.getElementById(t.dataset.tab);p.hidden=!active;p.classList.toggle('active',active);});}
@@ -75,7 +79,10 @@ document.querySelectorAll('.search').forEach(input=>input.addEventListener('inpu
 document.querySelectorAll('.side a').forEach(a=>a.addEventListener('click',()=>{a.closest('.side').querySelectorAll('a').forEach(l=>l.classList.remove('active'));a.classList.add('active');}));
 </script>`;
 function documentHtml(body,article=false){const base=article?'../':'';return `<!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${article?escapeHtml(title)+' · ':''}${escapeHtml(introTitle)}</title><link rel="stylesheet" href="${base}assets/site.css?v=2"></head><body><header class="hero"><div class="eyebrow">শ্রবণ • কীর্তন • স্মরণ • ভক্তি</div><h1>${inline(introTitle)}</h1></header>${body}<footer>গৌড়ীয় বৈষ্ণব দর্শন</footer>${scripts}</body></html>`;}
-const intro=prepare(introBody,'intro');
+const intro=prepare(introBody,'intro',1,true);
+const introDisplayTitle='গৌড়ীয় বৈষ্ণব দর্শনের পরিচয়';
+intro.html=`<h2 id="porichoy-title">${inline(introDisplayTitle)}</h2>${intro.html}`;
+intro.nav.unshift({id:'porichoy-title',title:inline(introDisplayTitle)});
 const article=prepare(blogBody,'article');
 const articlePath='articles/sambandha-abhidheya-prayojana.html';
 const library={nav:[{href:articlePath,title:inline(title)}],html:`<section class="detailed-lessons"><div class="section-rule"><span>পাঠাগার</span></div><h3>তত্ত্বদর্শনের পাঠ</h3><div class="lesson-list"><article class="lesson-entry"><a class="lesson-open article-link" href="${articlePath}"><span class="lesson-mark" aria-hidden="true">◆</span><span class="lesson-card-body"><span class="lesson-card-kicker">ধারাবাহিক পাঠ · প্রথম পর্ব</span><strong class="lesson-card-title">${inline(title)}</strong><span class="lesson-card-teaching">${inline(subtitle)}</span></span><span class="lesson-card-arrow">পড়ুন →</span></a></article></div></section>`};
