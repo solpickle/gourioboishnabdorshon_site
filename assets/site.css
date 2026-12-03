@@ -320,6 +320,9 @@
 .porichoy-content h4{margin:1.45rem 0 .55rem;padding:0 0 0 .7rem;border:0;border-inline-start:2px solid #8ba4a2;background:transparent;color:#315e63;font-size:1.05rem;font-weight:600;line-height:1.55}
 .porichoy-content blockquote.porichoy-scripture-quote{margin:1.1rem 0 1.3rem;padding:1rem clamp(1rem,3vw,1.5rem);border:1px solid #d5e0e2;border-inline-start:3px solid #497285;border-radius:4px;background:#f4f8f8;color:#17556f;line-height:1.9}
 .porichoy-content blockquote.porichoy-scripture-quote:before{display:none}
+.porichoy-hero-image{width:min(100%,440px);margin:1.15rem auto 2.1rem;padding:6px;border:1px solid #e3d9cb;border-radius:6px;background:#fcfaf6;box-shadow:0 3px 12px rgba(65,45,30,.08)}
+.porichoy-hero-image img{display:block;width:100%;max-height:550px;object-fit:cover;object-position:center 48%;border-radius:3px}
+@media(max-width:600px){.porichoy-hero-image{width:min(100%,330px);margin:1rem auto 1.6rem;padding:4px}.porichoy-hero-image img{max-height:420px}}
 @media(max-width:900px){.porichoy-content h3.porichoy-chapter-heading{grid-template-columns:1.8rem minmax(0,1fr);gap:.5rem;margin-top:1.8rem;font-size:1.22rem}}
 .content blockquote{margin:1.1rem 0 1.3rem;padding:1rem clamp(1rem,3vw,1.5rem);border:1px solid #d5e0e2;border-inline-start:3px solid #497285;border-radius:4px;background:#f4f8f8;color:#17556f;font-size:1.08rem;line-height:1.9}
 .content blockquote:before{display:none}
@@ -348,5 +351,5 @@
 .flowchart-toolbar button:hover{background:#f4efe7}.flowchart-viewport{position:relative;min-width:0;min-height:0;overflow:hidden;background:#fcfaf5}
 .flowchart-stage{position:absolute;top:50%;left:50%;transform-origin:center;transition:transform .12s ease}.flowchart-stage svg{display:block;width:auto;height:auto;max-width:none}
 @media(max-width:600px){.knowledge-diagram{padding:.85rem}.knowledge-diagram .mermaid{max-width:100%;overflow-x:auto}.knowledge-diagram .mermaid svg{min-width:520px;max-width:none}.knowledge-diagram .node .nodeLabel,.flowchart-stage .node .nodeLabel{font-size:13px!important;line-height:1.35}.flowchart-toolbar{padding:8px}.flowchart-toolbar h2{font-size:.9rem}.flowchart-toolbar button{min-width:38px;min-height:40px;padding:6px}}
-@media(max-width:600px){.knowledge-diagram .mermaid svg{min-width:460px}.knowledge-diagram .node .nodeLabel,.flowchart-stage .node .nodeLabel{font-size:12px!important;line-height:1.3}.knowledge-diagram .edgeLabel,.flowchart-stage .edgeLabel{font-size:10px!important}}
+@media(max-width:1100px){.knowledge-diagram .mermaid svg{min-width:360px}.knowledge-diagram .node .nodeLabel,.knowledge-diagram .node .nodeLabel *,.flowchart-stage .node .nodeLabel,.flowchart-stage .node .nodeLabel *{font-size:10px!important;line-height:1.2!important}.knowledge-diagram .edgeLabel,.flowchart-stage .edgeLabel{font-size:8px!important}}
 .site-footer-verse{font-size:1.12rem;line-height:1.7;color:#4a443d;text-align:center}

@@ -35,6 +35,7 @@ Use the existing Shreemad Bhagavatam site as the visual reference and reuse the 
 - Keep search, anchor navigation, active section highlighting, desktop sidebar scrolling, and the collapsed mobile contents list working.
 - Numbered section headings use a two-column grid. The number and title must be explicit children, `.porichoy-section-number` and `.porichoy-section-title`; never put a bare heading text node into the grid, since it can wrap in the narrow number column.
 - Unnumbered headings must use a full-width style and must not inherit the number grid.
+- The Porichoy page may include a responsive hero illustration just below its generated page title; keep it centered, contained to the reading column, and modest in height on phones. Keep image assets inside `assets/images/` and provide meaningful Bengali alt text.
 - Render all Markdown tables with headers and a contained horizontal scroller on narrow screens. Do not truncate cell contents.
 
 ## Scripture and quotations
@@ -51,7 +52,7 @@ Use the existing Shreemad Bhagavatam site as the visual reference and reuse the 
 - Keep edge arrows and labels easy to distinguish from nodes.
 - Every chart has a **বড় করে দেখুন** control that opens the shared full-screen viewer. The enlarged SVG must keep the same node colors, edges, labels, and typography as the preview. Keep zoom, fit, and close controls working.
 - On mobile, keep chart labels readable and allow contained horizontal scrolling for wide diagrams rather than shrinking the whole chart until Bengali text becomes illegible. Keep the full-screen viewer usable on touch screens.
-- Use compact Mermaid rendering on phone widths: roughly 12–13px labels, tighter node/rank spacing, and smaller node padding. Keep long-label wrapping tidy; do not let default desktop sizing make phone nodes dominate the screen.
+- Use compact Mermaid rendering on phone and tablet widths: 10px labels, tight node/rank spacing, and 4px node padding. Keep long-label wrapping tidy; do not let default desktop sizing make small-screen nodes dominate the screen.
 - Mermaid may use the existing browser module integration. If it cannot load, do not silently substitute or modify diagram relationships.
 
 ## Tottodorshon standalone articles
