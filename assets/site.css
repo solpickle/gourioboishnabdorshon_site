@@ -330,16 +330,16 @@
 .diagram-expand:hover{background:#f4efe7}.diagram-expand:focus-visible,.flowchart-toolbar button:focus-visible{outline:3px solid #245775;outline-offset:2px}
 .content .mermaid{margin:0;overflow:auto;border:0;background:transparent;text-align:center}
 .content .mermaid svg{max-width:100%;height:auto;font-family:"Noto Serif Bengali","Nirmala UI",serif}
-.knowledge-diagram .node rect{rx:12px;ry:12px;filter:drop-shadow(0 2px 2px rgba(65,45,30,.12))}
-.knowledge-diagram .node .nodeLabel{color:#282828;font-family:"Noto Serif Bengali","Nirmala UI",serif;font-size:16px;line-height:1.45}
-.knowledge-diagram .node[data-tone="saffron"] rect{fill:#fff2df!important;stroke:#bd7b36!important}
-.knowledge-diagram .node[data-tone="sage"] rect{fill:#edf4ec!important;stroke:#718c70!important}
-.knowledge-diagram .node[data-tone="blue"] rect{fill:#eef4f7!important;stroke:#648599!important}
-.knowledge-diagram .node[data-tone="rose"] rect{fill:#f8eef0!important;stroke:#b87886!important}
-.knowledge-diagram .node[data-tone="stone"] rect{fill:#f1eee8!important;stroke:#938878!important}
-.knowledge-diagram .edgePath .path{stroke:#8b7662!important;stroke-width:1.6px!important}
-.knowledge-diagram .edgeLabel .labelBkg{fill:#fcfaf6!important;rx:4px}
-.knowledge-diagram .edgeLabel{color:#65594d;font-family:"Noto Serif Bengali","Nirmala UI",serif;font-size:14px}
+:is(.knowledge-diagram,.flowchart-stage) .node rect{rx:12px;ry:12px;filter:drop-shadow(0 2px 2px rgba(65,45,30,.12))}
+:is(.knowledge-diagram,.flowchart-stage) .node .nodeLabel{color:#282828;font-family:"Noto Serif Bengali","Nirmala UI",serif;font-size:16px;line-height:1.45}
+:is(.knowledge-diagram,.flowchart-stage) .node[data-tone="saffron"] rect{fill:#fff2df!important;stroke:#bd7b36!important}
+:is(.knowledge-diagram,.flowchart-stage) .node[data-tone="sage"] rect{fill:#edf4ec!important;stroke:#718c70!important}
+:is(.knowledge-diagram,.flowchart-stage) .node[data-tone="blue"] rect{fill:#eef4f7!important;stroke:#648599!important}
+:is(.knowledge-diagram,.flowchart-stage) .node[data-tone="rose"] rect{fill:#f8eef0!important;stroke:#b87886!important}
+:is(.knowledge-diagram,.flowchart-stage) .node[data-tone="stone"] rect{fill:#f1eee8!important;stroke:#938878!important}
+:is(.knowledge-diagram,.flowchart-stage) .edgePath .path{stroke:#8b7662!important;stroke-width:1.6px!important}
+:is(.knowledge-diagram,.flowchart-stage) .edgeLabel .labelBkg{fill:#fcfaf6!important;rx:4px}
+:is(.knowledge-diagram,.flowchart-stage) .edgeLabel{color:#65594d;font-family:"Noto Serif Bengali","Nirmala UI",serif;font-size:14px}
 .flowchart-viewer{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#f8f6f1;color:#28221d}
 .flowchart-viewer::backdrop{background:rgba(35,28,23,.55)}.flowchart-shell{display:grid;grid-template-rows:auto minmax(0,1fr);width:100%;height:100%}
 .flowchart-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;border-bottom:1px solid #ddd8ce;background:#fff}
