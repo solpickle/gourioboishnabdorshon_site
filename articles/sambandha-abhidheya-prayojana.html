@@ -90,7 +90,7 @@
 <li><em>শ্রীচৈতন্যচরিতামৃত</em>, মধ্যলীলা ২২.১০৭ — সাধনায় কৃষ্ণপ্রেমের প্রকাশ</li>
 <li><em>শ্রীচৈতন্যচরিতামৃত</em>, মধ্যলীলা ২২.১২৮ — ভক্তির প্রধান অঙ্গ</li>
 <li><em>শ্রীচৈতন্যচরিতামৃত</em>, মধ্যলীলা ২৩.১৪–১৫ — শ্রদ্ধা থেকে প্রেম পর্যন্ত ভক্তির বিকাশ</li>
-</ul><p><a href="../index.html#tottodorshon">← তত্ত্বদর্শনের পাঠ</a></p></article></main></section><footer>গৌড়ীয় বৈষ্ণব দর্শন</footer><script>
+</ul><p><a href="../index.html#tottodorshon">← তত্ত্বদর্শনের পাঠ</a></p></article></main></section><footer class="site-footer-verse">তৃণাদপি সুনীচেন তরোরপি সহিষ্ণুনা।<br>অমানিনা মানদেন কীর্তনীয়ঃ সদা হরিঃ॥</footer><script>
 const tabs=[...document.querySelectorAll('button[data-tab]')];
 function select(id){tabs.forEach(t=>{const active=t.dataset.tab===id;t.classList.toggle('active',active);t.setAttribute('aria-selected',active);t.tabIndex=active?0:-1;const p=document.getElementById(t.dataset.tab);p.hidden=!active;p.classList.toggle('active',active);});}
 tabs.forEach((t,i)=>{t.addEventListener('click',()=>{select(t.dataset.tab);history.replaceState(null,'','#'+t.dataset.tab)});t.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','Home','End'].includes(e.key)){e.preventDefault();const n=e.key==='Home'?0:e.key==='End'?tabs.length-1:(i+(e.key==='ArrowRight'?1:-1)+tabs.length)%tabs.length;tabs[n].click();tabs[n].focus();}})});
