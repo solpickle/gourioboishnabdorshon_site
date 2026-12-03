@@ -16,7 +16,7 @@ function inline(text) {
 function renderMarkdown(markdown) {
   const lines = markdown.split('\n');
   const html = [];
-  let paragraph = [], list = '', quote = [], table = [];
+  let paragraph = [], list = '', quote = [], table = [], fence = null, codeLines = [];
   const flushParagraph = () => { if (paragraph.length) { html.push(`<p>${paragraph.map(inline).join('<br>')}</p>`); paragraph = []; } };
   const flushList = () => { if (list) { html.push(`</${list}>`); list = ''; } };
   const flushQuote = () => { if (quote.length) { html.push(`<blockquote>${inline(quote.join('\n')).replace(/\n/g, '<br>')}</blockquote>`); quote = []; } };
@@ -29,6 +29,16 @@ function renderMarkdown(markdown) {
     table = [];
   };
   for (const line of lines) {
+    if (fence) {
+      if (/^\s*```/.test(line)) {
+        const code=codeLines.join('\n');
+        html.push(fence==='mermaid'?`<pre class="mermaid">${escapeHtml(code)}</pre>`:`<pre><code>${escapeHtml(code)}</code></pre>`);
+        fence=null; codeLines=[];
+      } else codeLines.push(line);
+      continue;
+    }
+    const fenceStart=line.match(/^\s*```\s*([\w-]*)\s*$/);
+    if(fenceStart){flushParagraph();flushList();flushQuote();flushTable();fence=fenceStart[1]||'code';codeLines=[];continue;}
     if (/^\s*\|/.test(line)) { flushParagraph(); flushList(); flushQuote(); table.push(line); continue; }
     flushTable();
     const h = line.match(/^(#{1,6})\s+(.+)$/);
@@ -56,8 +66,10 @@ function prepare(markdown, prefix, headingOffset = 0, porichoy = false) {
   const nav=[]; let count=0;
   let html=renderMarkdown(markdown).replace(/<h([1-4])>(.*?)<\/h\1>/g,(_,level,text)=>{
     const shifted=Math.min(6,Number(level)+headingOffset);
-    const id=prefix+'-'+(++count); nav.push({id,title:text});
-    const chapter=porichoy&&shifted===3&&/^([০-৯]+)[.।]/.test(text);
+    const id=prefix+'-'+(++count);
+    const plain=text.replace(/<[^>]*>/g,'');
+    const chapter=porichoy&&shifted===3&&/^([০-৯]+)[.।]/.test(plain);
+    if(!porichoy||chapter)nav.push({id,title:text});
     const cls=porichoy?(chapter?' class="porichoy-chapter-heading"':shifted===3?' class="porichoy-plain-heading"':shifted===4?' class="porichoy-subheading"':''):'';
     return `<h${shifted} id="${id}"${cls}>${text}</h${shifted}>`;
   });
@@ -77,8 +89,10 @@ tabs.forEach((t,i)=>{t.addEventListener('click',()=>{select(t.dataset.tab);histo
 function hash(){if(tabs.some(t=>t.dataset.tab===location.hash.slice(1)))select(location.hash.slice(1));}hash();addEventListener('hashchange',hash);
 document.querySelectorAll('.search').forEach(input=>input.addEventListener('input',()=>input.parentElement.querySelectorAll('a').forEach(a=>a.hidden=!a.textContent.toLowerCase().includes(input.value.toLowerCase()))));
 document.querySelectorAll('.side a').forEach(a=>a.addEventListener('click',()=>{a.closest('.side').querySelectorAll('a').forEach(l=>l.classList.remove('active'));a.classList.add('active');}));
+const sectionObserver=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){document.querySelectorAll('.porichoy-content .porichoy-chapter-heading').forEach(h=>{const link=document.querySelector('.side a[href="#'+h.id+'"]');if(link)link.classList.toggle('active',h===entry.target);});}}),{rootMargin:'-15% 0px -75% 0px'});
+document.querySelectorAll('.porichoy-content .porichoy-chapter-heading').forEach(h=>sectionObserver.observe(h));
 </script>`;
-function documentHtml(body,article=false){const base=article?'../':'';return `<!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${article?escapeHtml(title)+' · ':''}${escapeHtml(introTitle)}</title><link rel="stylesheet" href="${base}assets/site.css?v=3"></head><body><header class="hero"><div class="eyebrow">শ্রবণ • কীর্তন • স্মরণ • ভক্তি</div><h1>${inline(introTitle)}</h1></header>${body}<footer class="site-footer-verse">তৃণাদপি সুনীচেন তরোরপি সহিষ্ণুনা।<br>অমানিনা মানদেন কীর্তনীয়ঃ সদা হরিঃ॥</footer>${scripts}</body></html>`;}
+function documentHtml(body,article=false){const base=article?'../':'';return `<!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${article?escapeHtml(title)+' · ':''}${escapeHtml(introTitle)}</title><link rel="stylesheet" href="${base}assets/site.css?v=4"></head><body><header class="hero"><div class="eyebrow">শ্রবণ • কীর্তন • স্মরণ • ভক্তি</div><h1>${inline(introTitle)}</h1></header>${body}<footer class="site-footer-verse">তৃণাদপি সুনীচেন তরোরপি সহিষ্ণুনা।<br>অমানিনা মানদেন কীর্তনীয়ঃ সদা হরিঃ॥</footer>${scripts}<script type="module">import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';mermaid.initialize({startOnLoad:true,securityLevel:'strict',theme:'base',themeVariables:{fontFamily:'Noto Serif Bengali, Nirmala UI, serif',primaryColor:'#fbf2e8',primaryTextColor:'#282828',primaryBorderColor:'#bd6b40',lineColor:'#8b7662',secondaryColor:'#eef4f2',tertiaryColor:'#f5eaf0'}});</script></body></html>`;}
 const intro=prepare(introBody,'intro',1,true);
 const introDisplayTitle='গৌড়ীয় বৈষ্ণব দর্শনের পরিচয়';
 intro.html=`<h2 id="porichoy-title">${inline(introDisplayTitle)}</h2>${intro.html}`;
