@@ -57,6 +57,8 @@ Use the existing Shreemad Bhagavatam site as the visual reference and reuse the 
 
 ## Tottodorshon standalone articles
 
+- Build the Tottodorshon tab introduction from `tattadorshon_tab_intro.md` without rewriting its Bengali text. Use the existing `life-philosophy` responsive landing components and the supplied portrait stored in `assets/images/`, preserving its aspect ratio; stack copy and image on mobile.
+- Keep the library label, heading, search field, and series title from the approved page brief. Render cards only for supplied/published articles; the series has 12 planned parts, but do not create placeholder cards or broken links for unpublished parts. Search should filter available cards by title, subject, and metadata.
 - Follow the reference standalone article pattern from the Shreemad Bhagavatam site: sticky top bar with a return link, centered site name and contents link; article title/deck header; then a contents column beside the reading column on desktop.
 - Reuse `assets/article.css` and its local Bengali fonts. Keep the article's warm paper, terracotta headings, restrained blue scripture style, and the centered footer verse.
 - On mobile, move the contents navigation above the article and make it collapsible. Keep headings and tables within the viewport; allow contained table scrolling when needed.
