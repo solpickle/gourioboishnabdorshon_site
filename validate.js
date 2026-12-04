@@ -1,7 +1,8 @@
 const fs = require('node:fs');
 const articles = [
   { path: 'articles/sambandha-abhidheya-prayojana.html', source: 'porbo1_krishna_to_mahaprabhu.md' },
-  { path: 'articles/porbo-2-mohaprabhu.html', source: 'porbo_2_mohaprabhu.md' }
+  { path: 'articles/porbo-2-mohaprabhu.html', source: 'porbo_2_mohaprabhu.md' },
+  { path: 'articles/porbo-3-ponchototto.html', source: 'porbo_3_ponchototto.md' }
 ];
 const required = ['index.html', 'assets/site.css', 'assets/article.css', 'tattadorshon_tab_intro.md', 'assets/images/restored-portrait-sri-chaitanya-mahaprabhu.png', ...articles.flatMap(article => [article.path, article.source])];
 for (const file of required) if (!fs.existsSync(file)) throw new Error(`Missing generated file: ${file}`);

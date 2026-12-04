@@ -101,7 +101,8 @@ intro.nav.unshift({id:'porichoy-title',title:inline(introDisplayTitle)});
 const articlePath='articles/sambandha-abhidheya-prayojana.html';
 const articleDefinitions=[
   {source:firstBlog,path:articlePath,part:'প্রথম পর্ব',prefix:'article'},
-  {source:read('porbo_2_mohaprabhu.md'),path:'articles/porbo-2-mohaprabhu.html',part:'দ্বিতীয় পর্ব',prefix:'article2'}
+  {source:read('porbo_2_mohaprabhu.md'),path:'articles/porbo-2-mohaprabhu.html',part:'দ্বিতীয় পর্ব',prefix:'article2'},
+  {source:read('porbo_3_ponchototto.md'),path:'articles/porbo-3-ponchototto.html',part:'তৃতীয় পর্ব',prefix:'article3'}
 ];
 const articles=articleDefinitions.map(definition=>{
   const articleTitle=definition.source.match(/^#\s+(.+)$/m)?.[1]||'তত্ত্বদর্শন';
