@@ -17,9 +17,9 @@
 .krishna-map-node.is-purusha{border-color:#d5e0e2;background:#f1f6f6;color:#315e63}
 .krishna-map-connector{height:24px;color:#a8320c;font:500 1.15rem/1.4 Georgia,serif}
 .krishna-expansion-map figcaption{margin-top:16px;padding-top:12px;border-top:1px solid #e2ded6;color:#74695e;font-size:.78rem;line-height:1.75}
-.article-part .table-wrap{max-width:100%;margin:24px 0;overflow-x:auto;border-top:2px solid #b9683d;border-bottom:1px solid var(--line);overscroll-behavior-inline:contain}
-.article-part .table-wrap table{margin:0}
-@media(max-width:500px){.krishna-expansion-map{margin:22px 0;padding:16px 11px}.krishna-map-node{min-height:44px;padding:8px 10px;font-size:.91rem}.krishna-map-connector{height:22px}.article-part .table-wrap{margin-right:-2px;margin-left:-2px}}
+.article-part .table-wrap,.article-part .table-scroll{display:block;width:100%;max-width:100%;min-width:0;margin:24px 0;overflow-x:auto;overflow-y:hidden;border-top:2px solid #b9683d;border-bottom:1px solid var(--line);overscroll-behavior-inline:contain;-webkit-overflow-scrolling:touch}
+.article-part .table-wrap table,.article-part .table-scroll table{margin:0}
+@media(max-width:500px){.krishna-expansion-map{margin:22px 0;padding:16px 11px}.krishna-map-node{min-height:44px;padding:8px 10px;font-size:.91rem}.krishna-map-connector{height:22px}.article-part .table-wrap,.article-part .table-scroll{margin-right:-2px;margin-left:-2px;width:calc(100% + 4px);max-width:calc(100% + 4px)}}
 /* পর্ব ৪: সারণির তথ্য অক্ষুণ্ণ রেখে পাঠযোগ্য তুলনামূলক চিত্র। */
 .cosmology-world-figure{margin:20px 0 26px;padding:15px 17px;border:1px solid #e2ded6;border-radius:6px;background:#fcfaf6}
 .cosmology-world-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 12px;margin:0;padding:0;list-style:none}
