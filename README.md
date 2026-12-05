@@ -10,7 +10,16 @@ Node.js 18+ দিয়ে repository directory থেকে চালান:
 node build.js
 ```
 
-Builder `00_porichiti.md`, `tattadorshon_tab_intro.md`, `porbo1_krishna_to_mahaprabhu.md`, `porbo_2_mohaprabhu.md`, এবং `porbo_3_ponchototto.md` থেকে `index.html` ও standalone article pages তৈরি করে। বর্তমানে Porbo 1-এর route `articles/sambandha-abhidheya-prayojana.html`, Porbo 2-এর route `articles/porbo-2-mohaprabhu.html`, এবং Porbo 3-এর route `articles/porbo-3-ponchototto.html`। Mermaid flowcharts main page ও standalone article—দুই জায়গাতেই responsive styling এবং zoom viewer-সহ render হয়। Markdown source-ও repository-তে রাখা হয়েছে।
+Builder `00_porichiti.md`, `tattadorshon_tab_intro.md`, এবং `articles/manifest.json`-এ থাকা Markdown sources থেকে `index.html` ও standalone article pages তৈরি করে। Article manifest-ই build ও validation—দুই জায়গার একমাত্র article তালিকা।
+
+### Add the next Tottodorshon article
+
+1. Add the supplied Bengali Markdown source at the repository root without changing its content.
+2. Add one object to `articles/manifest.json` with `source`, a unique stable `path` under `articles/`, its Bengali `part` label, and any intended local image paths in `assets`.
+3. Add those image files at the paths listed in `assets` (if any). The validator checks that each listed asset exists.
+4. Run `node build.js` and `node validate.js`. The builder creates the article page, table-of-contents navigation, and Tottodorshon library card from that manifest entry.
+
+All generated Mermaid charts use the shared `assets/mermaid-diagrams.js` and `assets/mermaid.css` for rendering, node styling, mobile preview scrolling, failure recovery, and the accessible zoom/pan viewer.
 
 ## Publish
 
