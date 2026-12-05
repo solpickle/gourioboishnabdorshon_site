@@ -1,10 +1,17 @@
 const fs = require('node:fs');
-const articles = [
-  { path: 'articles/sambandha-abhidheya-prayojana.html', source: 'porbo1_krishna_to_mahaprabhu.md' },
-  { path: 'articles/porbo-2-mohaprabhu.html', source: 'porbo_2_mohaprabhu.md' },
-  { path: 'articles/porbo-3-ponchototto.html', source: 'porbo_3_ponchototto.md' }
-];
-const required = ['index.html', 'assets/site.css', 'assets/article.css', 'tattadorshon_tab_intro.md', 'assets/images/restored-portrait-sri-chaitanya-mahaprabhu.png', ...articles.flatMap(article => [article.path, article.source])];
+const articles = JSON.parse(fs.readFileSync('articles/manifest.json', 'utf8'));
+const escapeHtml = text => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+if (!Array.isArray(articles) || articles.length === 0) throw new Error('Article manifest must contain at least one article.');
+const routeSet = new Set();
+const sourceSet = new Set();
+for (const article of articles) {
+  if (!article.source || !article.path || !article.part || !Array.isArray(article.assets || [])) throw new Error('Invalid article manifest entry.');
+  if (!article.source.endsWith('.md') || !article.path.startsWith('articles/') || !article.path.endsWith('.html') || article.path.includes('..')) throw new Error(`Invalid source or route in article manifest: ${article.path}`);
+  if (routeSet.has(article.path) || sourceSet.has(article.source)) throw new Error(`Duplicate article route or source: ${article.path}`);
+  routeSet.add(article.path);
+  sourceSet.add(article.source);
+}
+const required = ['index.html', 'assets/site.css', 'assets/article.css', 'assets/mermaid.css', 'assets/mermaid-diagrams.js', 'articles/manifest.json', 'tattadorshon_tab_intro.md', 'assets/images/restored-portrait-sri-chaitanya-mahaprabhu.png', ...articles.flatMap(article => [article.path, article.source, ...(article.assets || [])])];
 for (const file of required) if (!fs.existsSync(file)) throw new Error(`Missing generated file: ${file}`);
 const home = fs.readFileSync('index.html', 'utf8');
 const introduction = fs.readFileSync('00_porichiti.md', 'utf8');
@@ -16,15 +23,19 @@ for (const text of ['পরিচিতি', 'তত্ত্বদর্শন'
 }
 for (const article of articles) {
   const html = fs.readFileSync(article.path, 'utf8');
-  const source = fs.readFileSync(article.source, 'utf8');
+  const source = fs.readFileSync(article.source, 'utf8').replace(/\r\n/g, '\n');
   const title = source.match(/^#\s+(.+)$/m)?.[1];
-  const diagramCount = [...source.matchAll(/^```mermaid\s*$/gm)].length;
+  const diagramBlocks = [...source.matchAll(/^```mermaid\s*\r?\n([\s\S]*?)^```/gm)].map(match => match[1]);
+  const diagramCount = diagramBlocks.length;
   if (!title || !html.includes(title)) throw new Error(`Generated title is missing: ${article.path}`);
   if (!home.includes(article.path)) throw new Error(`The library link is missing: ${article.path}`);
   if ((html.match(/<pre class="mermaid">/g) || []).length !== diagramCount) throw new Error(`A supplied Mermaid diagram was not rendered: ${article.path}`);
+  for (const diagram of diagramBlocks) {
+    if (!html.includes(`<pre class="mermaid">${escapeHtml(diagram.replace(/\n$/, ''))}</pre>`)) throw new Error(`Mermaid source was changed or omitted: ${article.path}`);
+  }
   if (html.includes('```mermaid')) throw new Error(`Raw Mermaid fences are visible: ${article.path}`);
   if ((html.match(/<button[^>]*data-open-flowchart/g) || []).length !== diagramCount) throw new Error(`An article diagram is missing its viewer control: ${article.path}`);
-  if (!html.includes('id="flowchart-viewer"') || !html.includes('mermaid.esm.min.mjs')) throw new Error(`The article Mermaid renderer or viewer is missing: ${article.path}`);
+  if (!html.includes('id="flowchart-viewer"') || !html.includes('assets/mermaid-diagrams.js')) throw new Error(`The shared article Mermaid renderer or viewer is missing: ${article.path}`);
 }
 const mainSections = [...introduction.matchAll(/^##\s+[০-৯]+\./gm)].length;
 const diagrams = [...introduction.matchAll(/^```mermaid\s*$/gm)].length;
@@ -33,5 +44,5 @@ if ((home.match(/<pre class="mermaid">/g) || []).length !== diagrams) throw new 
 if ((home.match(/class="porichoy-section-title"/g) || []).length !== 16 || home.includes('class="porichoy-section-title"></span>')) throw new Error('A numbered section heading is missing its title column.');
 if (home.includes('```mermaid')) throw new Error('Raw Mermaid fences are visible in the generated page.');
 if ((home.match(/<button[^>]*data-open-flowchart/g) || []).length !== diagrams) throw new Error('A Mermaid diagram is missing its interactive viewer control.');
-if (!home.includes('id="flowchart-viewer"') || !home.includes('data-zoom-in')) throw new Error('The interactive flowchart viewer is incomplete.');
+if (!home.includes('id="flowchart-viewer"') || !home.includes('data-zoom-in') || !home.includes('assets/mermaid-diagrams.js')) throw new Error('The shared interactive flowchart viewer is incomplete.');
 console.log('Generated site is complete.');

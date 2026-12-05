@@ -1,0 +1,90 @@
+.knowledge-diagram {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.knowledge-diagram .mermaid {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-inline: contain;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-x pan-y;
+  contain: inline-size;
+}
+
+.knowledge-diagram .mermaid svg {
+  display: block;
+  width: auto;
+  max-width: none;
+}
+
+.diagram-expand:disabled {
+  opacity: .58;
+  cursor: wait;
+}
+
+.diagram-error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid #dedbd4;
+  border-inline-start: 3px solid #a8320c;
+  border-radius: 4px;
+  background: #fff;
+  color: #554a40;
+  font-size: .9rem;
+  line-height: 1.65;
+}
+
+.diagram-error[hidden] {
+  display: none;
+}
+
+.diagram-error button {
+  min-height: 40px;
+  padding: 6px 12px;
+  border: 1px solid #dedbd4;
+  border-radius: 4px;
+  background: #fff;
+  color: #8f2b0c;
+  font: inherit;
+  cursor: pointer;
+}
+
+.flowchart-viewport {
+  touch-action: none;
+  overscroll-behavior: contain;
+  cursor: grab;
+  outline: none;
+}
+
+.flowchart-viewport:focus-visible {
+  outline: 3px solid #245775;
+  outline-offset: -4px;
+}
+
+.flowchart-viewport.is-panning {
+  cursor: grabbing;
+  user-select: none;
+}
+
+.flowchart-stage {
+  will-change: transform;
+}
+
+.flowchart-stage.is-panning {
+  transition: none;
+}
+
+@media (max-width: 900px) {
+  .knowledge-diagram .mermaid {
+    overscroll-behavior-x: contain;
+  }
+}
