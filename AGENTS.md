@@ -52,11 +52,20 @@ Use the existing Shreemad Bhagavatam site as the visual reference and reuse the 
 - Keep edge arrows and labels easy to distinguish from nodes.
 - Every chart has a **বড় করে দেখুন** control that opens the shared full-screen viewer. The enlarged SVG must keep the same node colors, edges, labels, and typography as the preview. Keep zoom, fit, and close controls working.
 - On mobile, keep chart labels readable and allow contained horizontal scrolling for wide diagrams rather than shrinking the whole chart until Bengali text becomes illegible. Keep the full-screen viewer usable on touch screens.
-- Use compact Mermaid rendering on phone and tablet widths: 10px labels, tight node/rank spacing, and 4px node padding. Keep long-label wrapping tidy; do not let default desktop sizing make small-screen nodes dominate the screen.
 - The homepage and all standalone articles must load Mermaid through the shared `assets/mermaid-diagrams.js` module and shared `assets/mermaid.css`; do not duplicate initialization, node-category styling, or viewer interactions in page templates.
 - Render each chart independently. A CDN, parse, or render failure must show an accessible Bengali retry message for that diagram and must not block other diagrams, tabs, search, article navigation, or viewer controls.
 - On mobile, keep node and edge labels readable through responsive Mermaid typography and chart spacing. Do not force all labels to a tiny fixed size. Wide previews must scroll inside their own chart container without creating page-wide horizontal overflow.
 - In the full-screen viewer, support zoom and fit, pointer/touch dragging to pan, arrow-key panning, keyboard zoom/reset, the close button, Escape, and backdrop close. Keep the entire diagram reachable after zooming.
+
+### Regression workflow
+
+- Run `npm ci`, `npm run build`, `npm run validate`, `npm run test:unit`, and `npm run test:browser` before submitting site changes. The Playwright suite covers all manifest articles and the introduction from 320px phone width through 1440px desktop width, plus a reduced viewport equivalent to browser zoom.
+- Mermaid labels should follow the local Bengali font metrics and remain readable; do not force tiny fixed mobile font sizes. Prefer contained chart scrolling for wide diagrams and centered SVGs when they fit. Never cause page-wide horizontal overflow.
+- Exercise a wide preview and the full-screen viewer with pointer/touch pan, zoom, fit, keyboard, close button, Escape, and backdrop close. Confirm after zoom that every chart edge is reachable.
+- Keep the shared Mermaid renderer, tone styling, and viewer behavior in `assets/mermaid-diagrams.js`, with shared Mermaid layout and viewer styles in `assets/mermaid.css`.
+- `articles/manifest.json` is the only article list. Adding an article requires a manifest entry, its supplied Markdown source, and any intended image assets; then build and validate. Do not create placeholder links.
+- The pull-request quality workflow runs the same build, validation, and browser regression checks. Keep generated output in sync with the sources and avoid editing supplied Markdown for presentation fixes.
+- Publication checklist for each new article: read this guide; preserve supplied Markdown; add only its manifest entry, source, and intended assets; reuse shared components; build; validate; run unit and browser tests; inspect representative desktop and mobile screenshots; exercise Mermaid and the viewer; verify source preservation and generated output; run `git diff --check`; report results and unresolved issues. Do not consider an article ready just because it builds.
 
 ## Tottodorshon standalone articles
 

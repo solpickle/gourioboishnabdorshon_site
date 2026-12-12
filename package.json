@@ -1,0 +1,13 @@
+{
+  "name": "gourioboishnabdorshon-site",
+  "private": true,
+  "scripts": {
+    "build": "node build.js",
+    "validate": "node validate.js",
+    "test:unit": "node --test tests/markdown-renderer.test.cjs",
+    "test:browser": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.0"
+  }
+}
