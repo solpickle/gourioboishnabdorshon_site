@@ -16,5 +16,11 @@
     "path": "articles/porbo-3-ponchototto.html",
     "part": "তৃতীয় পর্ব",
     "assets": []
+  },
+  {
+    "source": "porbo_4_ramanondo.md",
+    "path": "articles/porbo-4-ramanondo.html",
+    "part": "চতুর্থ পর্ব",
+    "assets": []
   }
 ]

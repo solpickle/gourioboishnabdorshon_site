@@ -37,6 +37,24 @@ for (const article of articles) {
   if ((html.match(/<button[^>]*data-open-flowchart/g) || []).length !== diagramCount) throw new Error(`An article diagram is missing its viewer control: ${article.path}`);
   if (!html.includes('id="flowchart-viewer"') || !html.includes('assets/mermaid-diagrams.js')) throw new Error(`The shared article Mermaid renderer or viewer is missing: ${article.path}`);
 }
+const renderedArticles = articles.map(article => fs.readFileSync(article.path, 'utf8')).join('\n');
+if (!/<em>[^<]+<\/em>/.test(renderedArticles)) throw new Error('Inline emphasis is missing from generated articles.');
+if (!/<blockquote>[\s\S]*?<\/blockquote>/.test(renderedArticles)) throw new Error('Scripture blockquotes are missing from generated articles.');
+if (!/<div class="table-scroll"><table>/.test(renderedArticles)) throw new Error('Scrollable tables are missing from generated articles.');
+if (!/<(?:ul|ol)>[\s\S]*?<li>/.test(renderedArticles)) throw new Error('Markdown lists are missing from generated articles.');
+const prayerArticle = articles.find(article => article.source === 'porbo_4_ramanondo.md');
+if (prayerArticle) {
+  const source = fs.readFileSync(prayerArticle.source, 'utf8').replace(/\r\n/g, '\n');
+  const finalPrayer = [...source.matchAll(/\*\*([\s\S]*?)\*\*/g)].at(-1);
+  if (!finalPrayer) throw new Error('The final bold prayer source is missing from Porbo 4.');
+  const prayerLines = finalPrayer[1].trim().split('\n').map(line => escapeHtml(line.trim())).join('<br>');
+  const expectedPrayer = `<strong>${prayerLines}</strong>`;
+  const html = fs.readFileSync(prayerArticle.path, 'utf8');
+  if (!html.includes(expectedPrayer)) throw new Error('The final multiline prayer is not rendered as bold text with preserved line breaks.');
+  const prayerStart = html.lastIndexOf('<p>', html.indexOf(expectedPrayer));
+  const prayerEnd = html.indexOf('</p>', html.indexOf(expectedPrayer)) + 4;
+  if (html.slice(prayerStart, prayerEnd).includes('**')) throw new Error('Markdown bold markers are visible around the final prayer.');
+}
 const mainSections = [...introduction.matchAll(/^##\s+[০-৯]+\./gm)].length;
 const diagrams = [...introduction.matchAll(/^```mermaid\s*$/gm)].length;
 if (mainSections !== 16) throw new Error(`Expected 16 main sections, found ${mainSections}.`);
