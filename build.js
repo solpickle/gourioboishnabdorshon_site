@@ -28,7 +28,7 @@ function renderMarkdown(markdown) {
   const lines = markdown.split('\n');
   const html = [];
   let paragraph = [], list = '', quote = [], table = [], fence = null, codeLines = [];
-  const flushParagraph = () => { if (paragraph.length) { html.push(`<p>${paragraph.map(inline).join('<br>')}</p>`); paragraph = []; } };
+  const flushParagraph = () => { if (paragraph.length) { html.push(`<p>${inline(paragraph.join('\n')).replace(/\n/g, '<br>')}</p>`); paragraph = []; } };
   const flushList = () => { if (list) { html.push(`</${list}>`); list = ''; } };
   const flushQuote = () => { if (quote.length) { html.push(`<blockquote>${inline(quote.join('\n')).replace(/\n/g, '<br>')}</blockquote>`); quote = []; } };
   const flushTable = () => {
