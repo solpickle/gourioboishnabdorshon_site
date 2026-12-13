@@ -1,5 +1,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
+const { escapeHtml, inline, renderMarkdown } = require('./lib/markdown-renderer.cjs');
+const { createStableHeadingId } = require('./lib/heading-anchors.cjs');
 
 const root = __dirname;
 const out = (file, value) => { const target = path.join(root, file); fs.mkdirSync(path.dirname(target), { recursive: true }); fs.writeFileSync(target, value, 'utf8'); };
@@ -15,74 +17,22 @@ for (const entry of articleManifest) {
   manifestPaths.add(entry.path);
   manifestSources.add(entry.source);
 }
-const escapeHtml = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-
-function inline(text) {
-  return escapeHtml(text)
-    .replace(/\*\*([\s\S]+?)\*\*/g, '<strong>$1</strong>')
-    .replace(/\*([\s\S]+?)\*/g, '<em>$1</em>')
-    .replace(/`(.+?)`/g, '<code>$1</code>');
-}
-
-function renderMarkdown(markdown) {
-  const lines = markdown.split('\n');
-  const html = [];
-  let paragraph = [], list = '', quote = [], table = [], fence = null, codeLines = [];
-  const flushParagraph = () => { if (paragraph.length) { html.push(`<p>${inline(paragraph.join('\n')).replace(/\n/g, '<br>')}</p>`); paragraph = []; } };
-  const flushList = () => { if (list) { html.push(`</${list}>`); list = ''; } };
-  const flushQuote = () => { if (quote.length) { html.push(`<blockquote>${inline(quote.join('\n')).replace(/\n/g, '<br>')}</blockquote>`); quote = []; } };
-  const flushTable = () => {
-    if (!table.length) return;
-    const rows = table.filter(row => !/^\|?\s*:?-{3,}/.test(row));
-    const cells = row => row.replace(/^\||\|$/g, '').split('|').map(x => x.trim());
-    const head = cells(rows[0] || '');
-    html.push('<div class="table-scroll"><table><thead><tr>' + head.map(x => `<th>${inline(x)}</th>`).join('') + '</tr></thead><tbody>' + rows.slice(1).map(row => '<tr>' + cells(row).map(x => `<td>${inline(x)}</td>`).join('') + '</tr>').join('') + '</tbody></table></div>');
-    table = [];
-  };
-  for (const line of lines) {
-    if (fence) {
-      if (/^\s*```/.test(line)) {
-        const code=codeLines.join('\n');
-        html.push(fence==='mermaid'?`<figure class="knowledge-diagram"><figcaption>তত্ত্বচিত্র</figcaption><button type="button" class="diagram-expand" data-open-flowchart aria-haspopup="dialog" aria-controls="flowchart-viewer">⛶ বড় করে দেখুন</button><pre class="mermaid">${escapeHtml(code)}</pre></figure>`:`<pre><code>${escapeHtml(code)}</code></pre>`);
-        fence=null; codeLines=[];
-      } else codeLines.push(line);
-      continue;
-    }
-    const fenceStart=line.match(/^\s*```\s*([\w-]*)\s*$/);
-    if(fenceStart){flushParagraph();flushList();flushQuote();flushTable();fence=fenceStart[1]||'code';codeLines=[];continue;}
-    if (/^\s*\|/.test(line)) { flushParagraph(); flushList(); flushQuote(); table.push(line); continue; }
-    flushTable();
-    const h = line.match(/^(#{1,6})\s+(.+)$/);
-    if (h) { flushParagraph(); flushList(); flushQuote(); html.push(`<h${h[1].length}>${inline(h[2])}</h${h[1].length}>`); continue; }
-    if (/^\s*---+\s*$/.test(line)) { flushParagraph(); flushList(); flushQuote(); html.push('<hr>'); continue; }
-    const q = line.match(/^>\s?(.*)$/);
-    if (q) { flushParagraph(); flushList(); quote.push(q[1].replace(/\s{2,}$/g, '')); continue; }
-    const li = line.match(/^\s*([-*]|\d+\.)\s+(.+)$/);
-    if (li) { flushParagraph(); flushQuote(); const type = /^\d/.test(li[1]) ? 'ol' : 'ul'; if (list && list !== type) flushList(); if (!list) { list = type; html.push(`<${list}>`); } html.push(`<li>${inline(li[2])}</li>`); continue; }
-    if (!line.trim()) { flushParagraph(); flushList(); flushQuote(); continue; }
-    flushList(); flushQuote(); paragraph.push(line.trim());
-  }
-  flushTable(); flushParagraph(); flushList(); flushQuote();
-  return html.join('\n');
-}
-
 const introduction = read('00_porichiti.md');
-const firstBlog = read(articleManifest[0].source);
-const introTitle = introduction.match(/^#\s+(.+)$/m)?.[1] || 'গৌড়ীয় বৈষ্ণব দর্শন';
 const siteTitle = 'গৌড়ীয় বৈষ্ণব দর্শন';
 const introBody = introduction.replace(/^#\s+.+\n*/, '');
 function prepare(markdown, prefix, headingOffset = 0, porichoy = false) {
-  const nav=[]; let count=0;
+  const nav=[]; let count=0; const stableId=createStableHeadingId(prefix.replace(/^article\d*/, 'article'));
   let html=renderMarkdown(markdown).replace(/<h([1-4])>(.*?)<\/h\1>/g,(_,level,text)=>{
     const shifted=Math.min(6,Number(level)+headingOffset);
-    const id=prefix+'-'+(++count);
+    const legacyId=prefix+'-'+(++count);
     const plain=text.replace(/<[^>]*>/g,'');
+    const id=stableId(plain);
     const chapterMatch=plain.match(/^([০-৯]+)[.।]\s*/);
     const chapter=porichoy&&shifted===3&&Boolean(chapterMatch);
     if(!porichoy||chapter)nav.push({id,title:text});
     const cls=porichoy?(chapter?' class="porichoy-chapter-heading"':shifted===3?' class="porichoy-plain-heading"':shifted===4?' class="porichoy-subheading"':''):'';
     const displayText=chapter?text.replace(/^([০-৯]+)[.।]\s*/,`<span class="porichoy-section-number">${chapterMatch[1]}.</span><span class="porichoy-section-title">`)+'</span>':text;
-    return `<h${shifted} id="${id}"${cls}>${displayText}</h${shifted}>`;
+    return `<span class="legacy-heading-anchor" id="${legacyId}" aria-hidden="true"></span><h${shifted} id="${id}"${cls}>${displayText}</h${shifted}>`;
   });
   if(porichoy) html=html.replace(/<blockquote>/g,'<blockquote class="porichoy-scripture-quote">');
   return {html,nav};
@@ -101,10 +51,11 @@ function hash(){if(tabs.some(t=>t.dataset.tab===location.hash.slice(1)))select(l
 document.querySelectorAll('.search').forEach(input=>input.addEventListener('input',()=>input.parentElement.querySelectorAll('a').forEach(a=>a.hidden=!a.textContent.toLowerCase().includes(input.value.toLowerCase()))));
 const tattvaSearch=document.querySelector('#tattva-search');if(tattvaSearch)tattvaSearch.addEventListener('input',()=>{const query=tattvaSearch.value.trim().toLowerCase();document.querySelectorAll('.tattva-library .lesson-entry').forEach(card=>{card.hidden=!card.textContent.toLowerCase().includes(query);});});
 document.querySelectorAll('.side a').forEach(a=>a.addEventListener('click',()=>{a.closest('.side').querySelectorAll('a').forEach(l=>l.classList.remove('active'));a.classList.add('active');}));
-const sectionObserver=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){document.querySelectorAll('.porichoy-content .porichoy-chapter-heading').forEach(h=>{const link=document.querySelector('.side a[href="#'+h.id+'"]');if(link)link.classList.toggle('active',h===entry.target);});}}),{rootMargin:'-15% 0px -75% 0px'});
-document.querySelectorAll('.porichoy-content .porichoy-chapter-heading').forEach(h=>sectionObserver.observe(h));
+const chapters=[...document.querySelectorAll('.porichoy-content .porichoy-chapter-heading')];
+function syncChapter(){let current=chapters[0];for(const h of chapters){if(h.getBoundingClientRect().top<=innerHeight*.38)current=h;else break;}if(current)document.querySelectorAll('.side a[href="#'+current.id+'"]').forEach(link=>link.classList.add('active'));chapters.filter(h=>h!==current).forEach(h=>document.querySelectorAll('.side a[href="#'+h.id+'"]').forEach(link=>link.classList.remove('active')));}
+addEventListener('scroll',syncChapter,{passive:true});addEventListener('resize',syncChapter);requestAnimationFrame(syncChapter);
 </script>`;
-function documentHtml(body,article=false){const base=article?'../':'';return `<!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${article?escapeHtml(title)+' · ':''}${escapeHtml(siteTitle)}</title><link rel="stylesheet" href="${base}assets/site.css?v=16"><link rel="stylesheet" href="${base}assets/mermaid.css?v=1"></head><body><header class="hero"><div class="eyebrow">শ্রবণ • কীর্তন • স্মরণ • ভক্তি</div><h1>${inline(siteTitle)}</h1></header>${body}<footer class="site-footer-verse">তৃণাদপি সুনীচেন তরোরপি সহিষ্ণুনা।<br>অমানিনা মানদেন কীর্তনীয়ঃ সদা হরিঃ॥</footer><dialog class="flowchart-viewer" id="flowchart-viewer" aria-labelledby="flowchart-title"><div class="flowchart-shell"><header class="flowchart-toolbar"><h2 id="flowchart-title">তত্ত্বচিত্র</h2><div><button type="button" data-zoom-out aria-label="চিত্র ছোট করুন">−</button><button type="button" data-zoom-in aria-label="চিত্র বড় করুন">+</button><button type="button" data-fit>ফিট</button><button type="button" data-close-flowchart>বন্ধ</button></div></header><div class="flowchart-viewport" tabindex="0" role="region" aria-label="তত্ত্বচিত্র সরাতে তীরচিহ্ন ব্যবহার করুন"><div class="flowchart-stage"></div></div></div></dialog>${scripts}<script type="module" src="${base}assets/mermaid-diagrams.js"></script></body></html>`;}
+function documentHtml(body,article=false){const base=article?'../':'';return `<!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,"><title>${article?escapeHtml(title)+' · ':''}${escapeHtml(siteTitle)}</title><link rel="stylesheet" href="${base}assets/site.css?v=17"><link rel="stylesheet" href="${base}assets/mermaid.css?v=2"></head><body><header class="hero"><div class="eyebrow">শ্রবণ • কীর্তন • স্মরণ • ভক্তি</div><h1>${inline(siteTitle)}</h1></header>${body}<footer class="site-footer-verse">তৃণাদপি সুনীচেন তরোরপি সহিষ্ণুনা।<br>অমানিনা মানদেন কীর্তনীয়ঃ সদা হরিঃ॥</footer><dialog class="flowchart-viewer" id="flowchart-viewer" aria-labelledby="flowchart-title"><div class="flowchart-shell"><header class="flowchart-toolbar"><h2 id="flowchart-title">তত্ত্বচিত্র</h2><div><button type="button" data-zoom-out aria-label="চিত্র ছোট করুন">−</button><button type="button" data-zoom-in aria-label="চিত্র বড় করুন">+</button><button type="button" data-fit>ফিট</button><button type="button" data-close-flowchart>বন্ধ</button></div></header><div class="flowchart-viewport" tabindex="0" role="region" aria-label="তত্ত্বচিত্র সরাতে তীরচিহ্ন ব্যবহার করুন"><div class="flowchart-stage"></div></div></div></dialog>${scripts}<script type="module" src="${base}assets/mermaid-diagrams.js?v=2"></script></body></html>`;}
 const intro=prepare(introBody,'intro',1,true);
 const introDisplayTitle='গৌড়ীয় বৈষ্ণব দর্শনের পরিচয়';
 intro.html=`<h2 id="porichoy-title">${inline(introDisplayTitle)}</h2><figure class="porichoy-hero-image"><img src="assets/images/sri-chaitanya-dancing-jagannatha.png" alt="শ্রীচৈতন্য মহাপ্রভু জগন্নাথদেবের সম্মুখে নৃত্যরত" loading="eager" decoding="async"></figure>${intro.html}`;
@@ -128,17 +79,18 @@ if(!tattvaIntroParts)throw new Error('The supplied Tottodorshon introduction doe
 const seriesTitle='গৌড়ীয় বৈষ্ণব দর্শন — মহাপ্রভুর আবির্ভাব থেকে কৃষ্ণপ্রেম';
 library.html=`<div class="life-philosophy-page tattva-philosophy-page"><section class="tattva-landing-card"><header class="life-philosophy-header"><p class="life-philosophy-kicker">${inline(tattvaIntroParts[1])}</p><h2>${inline(tattvaIntroParts[2])}</h2><h3>${inline(tattvaIntroParts[3])}</h3><p class="life-philosophy-subtitle">${inline(tattvaIntroParts[4])}</p></header><div class="life-philosophy-intro"><div class="tattva-intro-copy">${renderMarkdown(tattvaIntroParts[5])}<p class="tattva-intro-closing">${inline(tattvaIntroParts[6])}</p></div><figure class="tattva-intro-illustration"><img src="assets/images/restored-portrait-sri-chaitanya-mahaprabhu.png" alt="শ্রীচৈতন্য মহাপ্রভুর প্রতিকৃতি" loading="eager" decoding="async"></figure></div></section><section class="detailed-lessons tattva-library" aria-labelledby="tattva-library-heading"><div class="section-rule"><span>পাঠাগার</span></div><h3 id="tattva-library-heading">তত্ত্বদর্শনের পাঠ</h3><label class="tattva-library-search"><span class="sr-only">শিরোনাম, মহাপুরুষ বা বিষয় খুঁজুন...</span><input id="tattva-search" type="search" placeholder="শিরোনাম, মহাপুরুষ বা বিষয় খুঁজুন..." autocomplete="off"></label><p class="tattva-series-title">${inline(seriesTitle)}</p><div class="lesson-list">${lessonCards}</div></section></div>`;
 out('index.html',documentHtml(`<nav class="tabs" role="tablist" aria-label="প্রধান বিভাগ"><button class="tab active" id="tab-porichiti" role="tab" aria-selected="true" aria-controls="porichiti" data-tab="porichiti">পরিচিতি</button><button class="tab" id="tab-tottodorshon" role="tab" aria-selected="false" aria-controls="tottodorshon" data-tab="tottodorshon" tabindex="-1">তত্ত্বদর্শন</button></nav>${page('porichiti','পরিচিতি',intro,true)}${page('tottodorshon','তত্ত্বদর্শন',library,false)}`));
-const flowchartDialog=`<dialog class="flowchart-viewer" id="flowchart-viewer" aria-labelledby="flowchart-title"><div class="flowchart-shell"><header class="flowchart-toolbar"><h2 id="flowchart-title">তত্ত্বচিত্র</h2><div><button type="button" data-zoom-out aria-label="চিত্র ছোট করুন">−</button><button type="button" data-zoom-in aria-label="চিত্র বড় করুন">+</button><button type="button" data-fit>ফিট</button><button type="button" data-close-flowchart>বন্ধ</button></div></header><div class="flowchart-viewport"><div class="flowchart-stage"></div></div></div></dialog>`;
-const articleFlowchartScript='<script type="module" src="../assets/mermaid-diagrams.js"></script>';
+const flowchartDialog=`<dialog class="flowchart-viewer" id="flowchart-viewer" aria-labelledby="flowchart-title"><div class="flowchart-shell"><header class="flowchart-toolbar"><h2 id="flowchart-title">তত্ত্বচিত্র</h2><div><button type="button" data-zoom-out aria-label="চিত্র ছোট করুন">−</button><button type="button" data-zoom-in aria-label="চিত্র বড় করুন">+</button><button type="button" data-fit>ফিট</button><button type="button" data-close-flowchart>বন্ধ</button></div></header><div class="flowchart-viewport" tabindex="0" role="region" aria-label="তত্ত্বচিত্র সরাতে তীরচিহ্ন ব্যবহার করুন"><div class="flowchart-stage"></div></div></div></dialog>`;
+const articleFlowchartScript='<script type="module" src="../assets/mermaid-diagrams.js?v=2"></script>';
 function renderStandalone(article){
 const articleToc=article.prepared.nav.map(item=>{
   const plain=item.title.replace(/<[^>]*>/g,'');
-  const numbered=plain.match(/^([০-৯]+)[.।]\s*/);
-  const number=numbered?numbered[1]+'.':'·';
+  const numbered=plain.match(/^((?:[০-৯0-9]+(?:\.[০-৯0-9]+)*)(?:[.।])?)\s*/);
+  const number=numbered?numbered[1]:'·';
   const label=numbered?plain.slice(numbered[0].length):plain;
-  return `<a href="#${item.id}"><span class="toc-number">${number}</span><span class="toc-title">${escapeHtml(label)}</span></a>`;
+  const depth=numbered?(number.match(/\./g)||[]).length:0;
+  return `<a class="${depth?'toc-subsection':''}" style="--toc-depth:${depth}" href="#${item.id}"><span class="toc-number">${number}</span><span class="toc-title">${escapeHtml(label)}</span></a>`;
 }).join('');
-const standalone=`<!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f8f6f1"><title>${escapeHtml(article.title)} · ${escapeHtml(siteTitle)}</title><link rel="stylesheet" href="../assets/article.css?v=4"><link rel="stylesheet" href="../assets/mermaid.css?v=1"><style>.gbd-article #article blockquote{margin:1.1rem 0 1.3rem;padding:1rem clamp(1rem,3vw,1.5rem);border:1px solid #d5e0e2;border-inline-start:3px solid #497285;border-radius:4px;background:#f4f8f8;color:#17556f}.gbd-article #article blockquote:before{display:none}.gbd-article #article blockquote strong{color:inherit;font-weight:500}.site-footer-verse{display:block;width:100%;margin:0;padding:30px;text-align:center;color:#4a443d;background:#f8f6f1;border-top:1px solid #dedbd4;font-size:1.12rem;line-height:1.7}</style></head><body class="gbd-article"><a class="skip-link" href="#article">মূল লেখায় যান</a><div class="reading-progress" aria-hidden="true"></div><header class="article-topbar"><a href="../index.html#tottodorshon">← তত্ত্বদর্শনে ফিরুন</a><a class="site-name" href="../index.html">গৌড়ীয় বৈষ্ণব দর্শন</a><a href="#contents">সূচিপত্র</a></header><header class="article-hero"><p class="eyebrow">তত্ত্বদর্শন · ${article.part}</p><h1>${inline(article.title)}</h1><p class="article-deck">${inline(article.subtitle)}</p></header><main class="article-layout"><aside class="article-toc" id="contents" aria-label="পাঠের সূচিপত্র"><details open><summary>এই পাঠের সূচি</summary><nav>${articleToc}</nav></details></aside><article id="article"><div class="article-part">${article.prepared.html}<div class="article-end"><p>গৌড়ীয় বৈষ্ণব দর্শন · তত্ত্বদর্শন</p><a href="../index.html#tottodorshon">← তত্ত্বদর্শনে ফিরুন</a></div></div></article></main><footer class="site-footer-verse">তৃণাদপি সুনীচেন তরোরপি সহিষ্ণুনা।<br>অমানিনা মানদেন কীর্তনীয়ঃ সদা হরিঃ॥</footer>${flowchartDialog}${articleFlowchartScript}</body></html>`;
+const standalone=`<!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f8f6f1"><link rel="icon" href="data:,"><title>${escapeHtml(article.title)} · ${escapeHtml(siteTitle)}</title><link rel="stylesheet" href="../assets/article.css?v=5"><link rel="stylesheet" href="../assets/mermaid.css?v=2"><style>.gbd-article #article blockquote{margin:1.1rem 0 1.3rem;padding:1rem clamp(1rem,3vw,1.5rem);border:1px solid #d5e0e2;border-inline-start:3px solid #497285;border-radius:4px;background:#f4f8f8;color:#17556f}.gbd-article #article blockquote:before{display:none}.gbd-article #article blockquote strong{color:inherit;font-weight:500}.site-footer-verse{display:block;width:100%;margin:0;padding:30px;text-align:center;color:#4a443d;background:#f8f6f1;border-top:1px solid #dedbd4;font-size:1.12rem;line-height:1.7}</style></head><body class="gbd-article"><a class="skip-link" href="#article">মূল লেখায় যান</a><div class="reading-progress" aria-hidden="true"></div><header class="article-topbar"><a href="../index.html#tottodorshon">← তত্ত্বদর্শনে ফিরুন</a><a class="site-name" href="../index.html">গৌড়ীয় বৈষ্ণব দর্শন</a><a href="#contents">সূচিপত্র</a></header><header class="article-hero"><p class="eyebrow">তত্ত্বদর্শন · ${article.part}</p><h1>${inline(article.title)}</h1><p class="article-deck">${inline(article.subtitle)}</p></header><main class="article-layout"><aside class="article-toc" id="contents" aria-label="পাঠের সূচিপত্র"><details open><summary>এই পাঠের সূচি</summary><nav>${articleToc}</nav></details></aside><article id="article"><div class="article-part">${article.prepared.html}<div class="article-end"><p>গৌড়ীয় বৈষ্ণব দর্শন · তত্ত্বদর্শন</p><a href="../index.html#tottodorshon">← তত্ত্বদর্শনে ফিরুন</a></div></div></article></main><footer class="site-footer-verse">তৃণাদপি সুনীচেন তরোরপি সহিষ্ণুনা।<br>অমানিনা মানদেন কীর্তনীয়ঃ সদা হরিঃ॥</footer>${flowchartDialog}<script src="../assets/article-navigation.js?v=1" defer></script>${articleFlowchartScript}</body></html>`;
 out(article.path,standalone);
 }
 articles.forEach(renderStandalone);

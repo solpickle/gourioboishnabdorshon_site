@@ -11,7 +11,7 @@ for (const article of articles) {
   routeSet.add(article.path);
   sourceSet.add(article.source);
 }
-const required = ['index.html', 'assets/site.css', 'assets/article.css', 'assets/mermaid.css', 'assets/mermaid-diagrams.js', 'articles/manifest.json', 'tattadorshon_tab_intro.md', 'assets/images/restored-portrait-sri-chaitanya-mahaprabhu.png', ...articles.flatMap(article => [article.path, article.source, ...(article.assets || [])])];
+const required = ['index.html', 'assets/site.css', 'assets/article.css', 'assets/mermaid.css', 'assets/mermaid-diagrams.js', 'assets/article-navigation.js', 'articles/manifest.json', 'tattadorshon_tab_intro.md', 'assets/images/restored-portrait-sri-chaitanya-mahaprabhu.png', ...articles.flatMap(article => [article.path, article.source, ...(article.assets || [])])];
 for (const file of required) if (!fs.existsSync(file)) throw new Error(`Missing generated file: ${file}`);
 const home = fs.readFileSync('index.html', 'utf8');
 const introduction = fs.readFileSync('00_porichiti.md', 'utf8');
@@ -36,6 +36,12 @@ for (const article of articles) {
   if (html.includes('```mermaid')) throw new Error(`Raw Mermaid fences are visible: ${article.path}`);
   if ((html.match(/<button[^>]*data-open-flowchart/g) || []).length !== diagramCount) throw new Error(`An article diagram is missing its viewer control: ${article.path}`);
   if (!html.includes('id="flowchart-viewer"') || !html.includes('assets/mermaid-diagrams.js')) throw new Error(`The shared article Mermaid renderer or viewer is missing: ${article.path}`);
+  if (!html.includes('assets/article-navigation.js')) throw new Error(`Article navigation behavior is missing: ${article.path}`);
+  if (!home.includes(`href="${article.path}"`) || !home.includes(article.part)) throw new Error(`The manifest route or part label is missing from the generated library: ${article.path}`);
+  const ids = [...html.matchAll(/\sid="([^"]+)"/g)].map(match => match[1]);
+  if (new Set(ids).size !== ids.length) throw new Error(`Duplicate generated element ID: ${article.path}`);
+  const tocTargets = [...html.matchAll(/<a[^>]*href="#([^"]+)"/g)].map(match => match[1]);
+  for (const target of tocTargets) if (!ids.includes(target)) throw new Error(`Article contents link points to a missing heading: ${article.path}#${target}`);
 }
 const renderedArticles = articles.map(article => fs.readFileSync(article.path, 'utf8')).join('\n');
 if (!/<em>[^<]+<\/em>/.test(renderedArticles)) throw new Error('Inline emphasis is missing from generated articles.');
